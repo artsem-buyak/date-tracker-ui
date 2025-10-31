@@ -1,0 +1,197 @@
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
+import { Colors } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useState } from 'react';
+import { StyleSheet, TouchableOpacity } from 'react-native';
+
+interface CalendarProps {
+    selectedDates?: Set<string>;
+    onDatePress?: (date: Date) => void;
+}
+
+export function Calendar({ selectedDates = new Set(), onDatePress }: CalendarProps) {
+    const colorScheme = useColorScheme();
+    const colors = Colors[colorScheme ?? 'light'];
+    const [currentDate, setCurrentDate] = useState(new Date());
+
+    const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+
+    const getDaysInMonth = (date: Date) => {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        return new Date(year, month + 1, 0).getDate();
+    };
+
+    const getFirstDayOfMonth = (date: Date) => {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        return new Date(year, month, 1).getDay();
+    };
+
+    const previousMonth = () => {
+        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+    };
+
+    const nextMonth = () => {
+        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+    };
+
+    const formatDateKey = (date: Date) => {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
+
+    const renderCalendar = () => {
+        const daysInMonth = getDaysInMonth(currentDate);
+        const firstDay = getFirstDayOfMonth(currentDate);
+        const days = [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        // Empty cells before first day of month
+        for (let i = 0; i < firstDay; i++) {
+            days.push(
+                <ThemedView key={`empty-${i}`} style={styles.dayCell} />
+            );
+        }
+
+        // Days of the month
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+            const dateKey = formatDateKey(date);
+            const isSelected = selectedDates.has(dateKey);
+            const isToday = date.getTime() === today.getTime();
+
+            days.push(
+                <TouchableOpacity
+                    key={day}
+                    style={styles.dayCell}
+                    onPress={() => onDatePress?.(date)}
+                >
+                    <ThemedView style={[
+                        styles.dayContent,
+                        isSelected && styles.selectedDay,
+                        isToday && styles.todayDay,
+                    ]}>
+                        <ThemedText style={[
+                            styles.dayText,
+                            isToday && styles.todayText,
+                        ]}>
+                            {day}
+                        </ThemedText>
+                    </ThemedView>
+                </TouchableOpacity>
+            );
+        }
+
+        return days;
+    };
+
+    return (
+        <ThemedView style={styles.container}>
+            {/* Header with month/year and navigation */}
+            <ThemedView style={styles.header}>
+                <TouchableOpacity onPress={previousMonth} style={styles.navButton}>
+                    <ThemedText style={styles.navText}>‹</ThemedText>
+                </TouchableOpacity>
+
+                <ThemedText style={styles.monthYear}>
+                    {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+                </ThemedText>
+
+                <TouchableOpacity onPress={nextMonth} style={styles.navButton}>
+                    <ThemedText style={styles.navText}>›</ThemedText>
+                </TouchableOpacity>
+            </ThemedView>
+
+            {/* Day names */}
+            <ThemedView style={styles.dayNamesRow}>
+                {dayNames.map((day) => (
+                    <ThemedView key={day} style={styles.dayNameCell}>
+                        <ThemedText style={styles.dayNameText}>{day}</ThemedText>
+                    </ThemedView>
+                ))}
+            </ThemedView>
+
+            {/* Calendar grid */}
+            <ThemedView style={styles.calendarGrid}>
+                {renderCalendar()}
+            </ThemedView>
+        </ThemedView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        padding: 16,
+        borderRadius: 12,
+        marginVertical: 10,
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    monthYear: {
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
+    navButton: {
+        padding: 8,
+        width: 40,
+        alignItems: 'center',
+    },
+    navText: {
+        fontSize: 28,
+        fontWeight: 'bold',
+    },
+    dayNamesRow: {
+        flexDirection: 'row',
+        marginBottom: 10,
+    },
+    dayNameCell: {
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 8,
+    },
+    dayNameText: {
+        fontSize: 12,
+        fontWeight: '600',
+        opacity: 0.6,
+    },
+    calendarGrid: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+    },
+    dayCell: {
+        width: '14.28%', // 100% / 7 days
+        aspectRatio: 1,
+        padding: 2,
+    },
+    dayContent: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 8,
+    },
+    selectedDay: {
+        backgroundColor: '#4A90E2',
+    },
+    todayDay: {
+        backgroundColor: '#5DADE2',
+    },
+    dayText: {
+        fontSize: 16,
+    },
+    todayText: {
+        color: '#fff',
+        fontWeight: 'bold',
+    },
+});
+
