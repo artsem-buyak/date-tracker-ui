@@ -1,4 +1,5 @@
-import { Calendar } from '@/components/calendar';
+import { Calendar, DateCountry } from '@/components/calendar';
+import { CountrySelector } from '@/components/country-selector';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useState } from 'react';
@@ -6,17 +7,42 @@ import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 
 export default function HomeScreen() {
     const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
+    const [dateCountries, setDateCountries] = useState<DateCountry>({});
+    const [showCountrySelector, setShowCountrySelector] = useState(false);
+    const [currentSelectedDate, setCurrentSelectedDate] = useState<Date | null>(null);
 
     const handleDatePress = (date: Date) => {
-        const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        console.log('Date pressed:', date);
+        setCurrentSelectedDate(date);
+        setShowCountrySelector(true);
+        console.log('Modal should show now');
+    };
+
+    const handleSelectCountry = (flag: string) => {
+        if (!currentSelectedDate) return;
+
+        const dateKey = `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`;
+
+        const newDateCountries = { ...dateCountries };
+        newDateCountries[dateKey] = flag;
+        setDateCountries(newDateCountries);
+
         const newSelectedDates = new Set(selectedDates);
+        newSelectedDates.add(dateKey);
+        setSelectedDates(newSelectedDates);
+    };
 
-        if (newSelectedDates.has(dateKey)) {
-            newSelectedDates.delete(dateKey);
-        } else {
-            newSelectedDates.add(dateKey);
-        }
+    const handleRemoveCountry = () => {
+        if (!currentSelectedDate) return;
 
+        const dateKey = `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`;
+
+        const newDateCountries = { ...dateCountries };
+        delete newDateCountries[dateKey];
+        setDateCountries(newDateCountries);
+
+        const newSelectedDates = new Set(selectedDates);
+        newSelectedDates.delete(dateKey);
         setSelectedDates(newSelectedDates);
     };
 
@@ -45,10 +71,25 @@ export default function HomeScreen() {
 
                     <Calendar
                         selectedDates={selectedDates}
+                        dateCountries={dateCountries}
                         onDatePress={handleDatePress}
                     />
                 </ThemedView>
             </ScrollView>
+
+            <CountrySelector
+                visible={showCountrySelector}
+                selectedDate={currentSelectedDate}
+                onSelectCountry={handleSelectCountry}
+                onClose={() => setShowCountrySelector(false)}
+                onRemove={
+                    currentSelectedDate && dateCountries[
+                        `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`
+                    ]
+                        ? handleRemoveCountry
+                        : undefined
+                }
+            />
         </ThemedView>
     );
 }

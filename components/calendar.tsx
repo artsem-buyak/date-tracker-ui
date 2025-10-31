@@ -5,12 +5,17 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useState } from 'react';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 
+export interface DateCountry {
+    [dateKey: string]: string; // dateKey -> country flag emoji
+}
+
 interface CalendarProps {
     selectedDates?: Set<string>;
+    dateCountries?: DateCountry;
     onDatePress?: (date: Date) => void;
 }
 
-export function Calendar({ selectedDates = new Set(), onDatePress }: CalendarProps) {
+export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDatePress }: CalendarProps) {
     const colorScheme = useColorScheme();
     const colors = Colors[colorScheme ?? 'light'];
     const [currentDate, setCurrentDate] = useState(new Date());
@@ -66,6 +71,7 @@ export function Calendar({ selectedDates = new Set(), onDatePress }: CalendarPro
             const dateKey = formatDateKey(date);
             const isSelected = selectedDates.has(dateKey);
             const isToday = date.getTime() === today.getTime();
+            const countryFlag = dateCountries[dateKey];
 
             days.push(
                 <TouchableOpacity
@@ -84,6 +90,11 @@ export function Calendar({ selectedDates = new Set(), onDatePress }: CalendarPro
                         ]}>
                             {day}
                         </ThemedText>
+                        {countryFlag && (
+                            <ThemedText style={styles.flagEmoji}>
+                                {countryFlag}
+                            </ThemedText>
+                        )}
                     </ThemedView>
                 </TouchableOpacity>
             );
@@ -192,6 +203,10 @@ const styles = StyleSheet.create({
     todayText: {
         color: '#fff',
         fontWeight: 'bold',
+    },
+    flagEmoji: {
+        fontSize: 20,
+        marginTop: -4,
     },
 });
 
