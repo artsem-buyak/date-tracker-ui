@@ -1,12 +1,13 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { getFlagSVG } from '@/constants/flags';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useState } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 export interface DateCountry {
-    [dateKey: string]: string; // dateKey -> country flag emoji
+    [dateKey: string]: string; // dateKey -> country code
 }
 
 interface CalendarProps {
@@ -71,7 +72,8 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
             const dateKey = formatDateKey(date);
             const isSelected = selectedDates.has(dateKey);
             const isToday = date.getTime() === today.getTime();
-            const countryFlag = dateCountries[dateKey];
+            const countryCode = dateCountries[dateKey];
+            const FlagSVG = countryCode ? getFlagSVG(countryCode) : null;
 
             days.push(
                 <TouchableOpacity
@@ -81,18 +83,28 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                 >
                     <ThemedView style={[
                         styles.dayContent,
-                        isSelected && styles.selectedDay,
                         isToday && styles.todayDay,
                     ]}>
-                        <ThemedText style={[
-                            styles.dayText,
-                            isToday && styles.todayText,
-                        ]}>
-                            {day}
-                        </ThemedText>
-                        {countryFlag && (
-                            <ThemedText style={styles.flagEmoji}>
-                                {countryFlag}
+                        {FlagSVG ? (
+                            <View style={styles.flagCircle}>
+                                <FlagSVG
+                                    width="100%"
+                                    height="100%"
+                                    viewBox="0 0 512 512"
+                                />
+                                <ThemedText style={[
+                                    styles.dayTextOverFlag,
+                                    isToday && styles.todayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </View>
+                        ) : (
+                            <ThemedText style={[
+                                styles.dayText,
+                                isToday && styles.todayText,
+                            ]}>
+                                {day}
                             </ThemedText>
                         )}
                     </ThemedView>
@@ -191,11 +203,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,
     },
-    selectedDay: {
-        backgroundColor: '#4A90E2',
-    },
     todayDay: {
-        backgroundColor: '#5DADE2',
+        backgroundColor: 'rgba(93, 173, 226, 0.3)',
     },
     dayText: {
         fontSize: 16,
@@ -204,9 +213,26 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontWeight: 'bold',
     },
+    flagCircle: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        overflow: 'hidden',
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'relative',
+    },
     flagEmoji: {
-        fontSize: 20,
-        marginTop: -4,
+        fontSize: 24,
+    },
+    dayTextOverFlag: {
+        position: 'absolute',
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#fff',
+        textShadowColor: 'rgba(0, 0, 0, 0.75)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
 });
 

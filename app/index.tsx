@@ -2,8 +2,43 @@ import { Calendar, DateCountry } from '@/components/calendar';
 import { CountrySelector } from '@/components/country-selector';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { getFlagSVG } from '@/constants/flags';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+
+// Country code to name mapping
+const COUNTRY_NAMES: { [key: string]: string } = {
+    CA: 'Canada',
+    US: 'United States',
+    GB: 'United Kingdom',
+    FR: 'France',
+    DE: 'Germany',
+    ES: 'Spain',
+    IT: 'Italy',
+    JP: 'Japan',
+    CN: 'China',
+    AU: 'Australia',
+    BR: 'Brazil',
+    MX: 'Mexico',
+    IN: 'India',
+    RU: 'Russia',
+    KR: 'South Korea',
+    NL: 'Netherlands',
+    CH: 'Switzerland',
+    SE: 'Sweden',
+    NO: 'Norway',
+    DK: 'Denmark',
+    PL: 'Poland',
+    PT: 'Portugal',
+    GR: 'Greece',
+    TR: 'Turkey',
+    TH: 'Thailand',
+    SG: 'Singapore',
+    AE: 'UAE',
+    AR: 'Argentina',
+    CL: 'Chile',
+    ZA: 'South Africa',
+};
 
 export default function HomeScreen() {
     const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
@@ -13,17 +48,17 @@ export default function HomeScreen() {
 
     // Calculate country counts dynamically
     const getCountryCounts = () => {
-        const counts: { [flag: string]: { count: number; name: string } } = {};
+        const counts: { [code: string]: { count: number; name: string } } = {};
 
-        Object.values(dateCountries).forEach((flag) => {
-            if (!counts[flag]) {
-                counts[flag] = { count: 0, name: flag };
+        Object.values(dateCountries).forEach((code) => {
+            if (!counts[code]) {
+                counts[code] = { count: 0, name: COUNTRY_NAMES[code] || code };
             }
-            counts[flag].count++;
+            counts[code].count++;
         });
 
         return Object.entries(counts)
-            .map(([flag, data]) => ({ flag, count: data.count }))
+            .map(([code, data]) => ({ code, count: data.count, name: data.name }))
             .sort((a, b) => b.count - a.count);
     };
 
@@ -82,18 +117,32 @@ export default function HomeScreen() {
 
                     {countryCounts.length > 0 && (
                         <ThemedView style={styles.statsSection}>
-                            {countryCounts.map(({ flag, count }, index) => (
-                                <ThemedView
-                                    key={flag}
-                                    style={[
-                                        styles.countryRow,
-                                        index === countryCounts.length - 1 && styles.countryRowLast
-                                    ]}
-                                >
-                                    <ThemedText style={styles.countryName}>{flag}</ThemedText>
-                                    <ThemedText style={styles.countryDays}>{count}</ThemedText>
-                                </ThemedView>
-                            ))}
+                            {countryCounts.map(({ code, count, name }, index) => {
+                                const FlagSVG = getFlagSVG(code);
+                                return (
+                                    <ThemedView
+                                        key={code}
+                                        style={[
+                                            styles.countryRow,
+                                            index === countryCounts.length - 1 && styles.countryRowLast
+                                        ]}
+                                    >
+                                        <View style={styles.countryInfo}>
+                                            <View style={styles.flagCircleSmall}>
+                                                {FlagSVG && (
+                                                    <FlagSVG
+                                                        width="100%"
+                                                        height="100%"
+                                                        viewBox="0 0 512 512"
+                                                    />
+                                                )}
+                                            </View>
+                                            <ThemedText style={styles.countryName}>{name}</ThemedText>
+                                        </View>
+                                        <ThemedText style={styles.countryDays}>{count}</ThemedText>
+                                    </ThemedView>
+                                );
+                            })}
                         </ThemedView>
                     )}
 
@@ -174,6 +223,23 @@ const styles = StyleSheet.create({
     },
     countryRowLast: {
         borderBottomWidth: 0,
+    },
+    countryInfo: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    flagCircleSmall: {
+        width: 28,
+        height: 28,
+        borderRadius: 14,
+        overflow: 'hidden',
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+    },
+    flagEmojiSmall: {
+        fontSize: 18,
     },
     countryName: {
         fontSize: 16,

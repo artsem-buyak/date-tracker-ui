@@ -1,51 +1,51 @@
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { getFlagSVG } from '@/constants/flags';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface Country {
     name: string;
-    flag: string;
     code: string;
 }
 
 const COUNTRIES: Country[] = [
-    { name: 'Canada', flag: '🇨🇦', code: 'CA' },
-    { name: 'United States', flag: '🇺🇸', code: 'US' },
-    { name: 'United Kingdom', flag: '🇬🇧', code: 'GB' },
-    { name: 'France', flag: '🇫🇷', code: 'FR' },
-    { name: 'Germany', flag: '🇩🇪', code: 'DE' },
-    { name: 'Spain', flag: '🇪🇸', code: 'ES' },
-    { name: 'Italy', flag: '🇮🇹', code: 'IT' },
-    { name: 'Japan', flag: '🇯🇵', code: 'JP' },
-    { name: 'China', flag: '🇨🇳', code: 'CN' },
-    { name: 'Australia', flag: '🇦🇺', code: 'AU' },
-    { name: 'Brazil', flag: '🇧🇷', code: 'BR' },
-    { name: 'Mexico', flag: '🇲🇽', code: 'MX' },
-    { name: 'India', flag: '🇮🇳', code: 'IN' },
-    { name: 'Russia', flag: '🇷🇺', code: 'RU' },
-    { name: 'South Korea', flag: '🇰🇷', code: 'KR' },
-    { name: 'Netherlands', flag: '🇳🇱', code: 'NL' },
-    { name: 'Switzerland', flag: '🇨🇭', code: 'CH' },
-    { name: 'Sweden', flag: '🇸🇪', code: 'SE' },
-    { name: 'Norway', flag: '🇳🇴', code: 'NO' },
-    { name: 'Denmark', flag: '🇩🇰', code: 'DK' },
-    { name: 'Poland', flag: '🇵🇱', code: 'PL' },
-    { name: 'Portugal', flag: '🇵🇹', code: 'PT' },
-    { name: 'Greece', flag: '🇬🇷', code: 'GR' },
-    { name: 'Turkey', flag: '🇹🇷', code: 'TR' },
-    { name: 'Thailand', flag: '🇹🇭', code: 'TH' },
-    { name: 'Singapore', flag: '🇸🇬', code: 'SG' },
-    { name: 'UAE', flag: '🇦🇪', code: 'AE' },
-    { name: 'Argentina', flag: '🇦🇷', code: 'AR' },
-    { name: 'Chile', flag: '🇨🇱', code: 'CL' },
-    { name: 'South Africa', flag: '🇿🇦', code: 'ZA' },
+    { name: 'Canada', code: 'CA' },
+    { name: 'United States', code: 'US' },
+    { name: 'United Kingdom', code: 'GB' },
+    { name: 'France', code: 'FR' },
+    { name: 'Germany', code: 'DE' },
+    { name: 'Spain', code: 'ES' },
+    { name: 'Italy', code: 'IT' },
+    { name: 'Japan', code: 'JP' },
+    { name: 'China', code: 'CN' },
+    { name: 'Australia', code: 'AU' },
+    { name: 'Brazil', code: 'BR' },
+    { name: 'Mexico', code: 'MX' },
+    { name: 'India', code: 'IN' },
+    { name: 'Russia', code: 'RU' },
+    { name: 'South Korea', code: 'KR' },
+    { name: 'Netherlands', code: 'NL' },
+    { name: 'Switzerland', code: 'CH' },
+    { name: 'Sweden', code: 'SE' },
+    { name: 'Norway', code: 'NO' },
+    { name: 'Denmark', code: 'DK' },
+    { name: 'Poland', code: 'PL' },
+    { name: 'Portugal', code: 'PT' },
+    { name: 'Greece', code: 'GR' },
+    { name: 'Turkey', code: 'TR' },
+    { name: 'Thailand', code: 'TH' },
+    { name: 'Singapore', code: 'SG' },
+    { name: 'UAE', code: 'AE' },
+    { name: 'Argentina', code: 'AR' },
+    { name: 'Chile', code: 'CL' },
+    { name: 'South Africa', code: 'ZA' },
 ];
 
 interface CountrySelectorProps {
     visible: boolean;
     selectedDate: Date | null;
-    onSelectCountry: (flag: string) => void;
+    onSelectCountry: (countryCode: string) => void;
     onClose: () => void;
     onRemove?: () => void;
 }
@@ -101,24 +101,33 @@ export function CountrySelector({
                         style={styles.countriesList}
                         showsVerticalScrollIndicator={true}
                     >
-                        {COUNTRIES.map((country) => (
-                            <TouchableOpacity
-                                key={country.code}
-                                style={styles.countryItem}
-                                onPress={() => {
-                                    console.log('Selected country:', country.name, country.flag);
-                                    onSelectCountry(country.flag);
-                                    onClose();
-                                }}
-                            >
-                                <ThemedText style={styles.countryFlag}>
-                                    {country.flag}
-                                </ThemedText>
-                                <ThemedText style={styles.countryName}>
-                                    {country.name}
-                                </ThemedText>
-                            </TouchableOpacity>
-                        ))}
+                        {COUNTRIES.map((country) => {
+                            const FlagSVG = getFlagSVG(country.code);
+                            return (
+                                <TouchableOpacity
+                                    key={country.code}
+                                    style={styles.countryItem}
+                                    onPress={() => {
+                                        console.log('Selected country:', country.name, country.code);
+                                        onSelectCountry(country.code);
+                                        onClose();
+                                    }}
+                                >
+                                    <View style={styles.flagCircle}>
+                                        {FlagSVG && (
+                                            <FlagSVG
+                                                width="100%"
+                                                height="100%"
+                                                viewBox="0 0 512 512"
+                                            />
+                                        )}
+                                    </View>
+                                    <ThemedText style={styles.countryName}>
+                                        {country.name}
+                                    </ThemedText>
+                                </TouchableOpacity>
+                            );
+                        })}
                     </ScrollView>
 
                     {onRemove && (
@@ -192,9 +201,18 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: 'rgba(128, 128, 128, 0.1)',
     },
-    countryFlag: {
-        fontSize: 28,
+    flagCircle: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        overflow: 'hidden',
         marginRight: 16,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+    },
+    flagEmoji: {
+        fontSize: 28,
     },
     countryName: {
         fontSize: 16,
