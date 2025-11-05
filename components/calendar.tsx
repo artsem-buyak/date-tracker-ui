@@ -85,19 +85,21 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                     style={styles.dayCell}
                     onPress={() => onDatePress?.(date)}
                 >
-                    <ThemedView style={[
-                        styles.dayContent,
-                        isToday && styles.todayDay,
-                    ]}>
+                    <ThemedView style={styles.dayContent}>
                         {FlagSVG ? (
-                            <ThemedView style={styles.flagCircle}>
-                                <FlagSVG
-                                    width="100%"
-                                    height="100%"
-                                    viewBox="0 0 512 512"
-                                />
+                            <ThemedView style={styles.flagContainer}>
+                                <ThemedView style={[
+                                    styles.flagCircle,
+                                    isToday && styles.todayCircle,
+                                ]}>
+                                    <FlagSVG
+                                        width="100%"
+                                        height="100%"
+                                        viewBox="0 0 512 512"
+                                    />
+                                </ThemedView>
                                 <ThemedText style={[
-                                    styles.dayTextOverFlag,
+                                    styles.dayTextBelowFlag,
                                     isToday && styles.todayText,
                                     isWeekend && styles.weekendDayText,
                                 ]}>
@@ -105,13 +107,18 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                                 </ThemedText>
                             </ThemedView>
                         ) : (
-                            <ThemedText style={[
-                                styles.dayText,
-                                isToday && styles.todayText,
-                                isWeekend && styles.weekendDayText,
+                            <ThemedView style={[
+                                styles.dayTextContainer,
+                                isToday && styles.todayCircle,
                             ]}>
-                                {day}
-                            </ThemedText>
+                                <ThemedText style={[
+                                    styles.dayText,
+                                    isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </ThemedView>
                         )}
                     </ThemedView>
                 </TouchableOpacity>
@@ -209,48 +216,65 @@ const styles = StyleSheet.create({
     },
     dayCell: {
         width: '14.28%', // 100% / 7 days
-        aspectRatio: 1,
+        aspectRatio: 0.75, // Make cells taller to accommodate flag + text
         padding: 2,
     },
     dayContent: {
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         alignItems: 'center',
         borderRadius: 8,
+        paddingTop: 4,
     },
-    todayDay: {
-        backgroundColor: 'rgba(93, 173, 226, 0.3)',
+    dayTextContainer: {
+        width: 32,
+        height: 32,
+        borderRadius: 16,
+        overflow: 'hidden',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    todayCircle: {
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        borderWidth: 2,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderColor: '#5DADE2',
+        backgroundColor: 'rgba(93, 173, 226, 0.1)',
+        top: '50%',
+        left: '50%',
+        transform: [{ translateX: -20 }, { translateY: -30 }],
     },
     dayText: {
         fontSize: 16,
     },
     todayText: {
-        color: '#fff',
         fontWeight: 'bold',
     },
     weekendDayText: {
         color: '#e74c3c',
     },
+    flagContainer: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 2,
+    },
     flagCircle: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+        width: 32,
+        height: 32,
+        borderRadius: 16,
         overflow: 'hidden',
         justifyContent: 'center',
         alignItems: 'center',
-        position: 'relative',
     },
     flagEmoji: {
         fontSize: 24,
     },
-    dayTextOverFlag: {
-        position: 'absolute',
-        fontSize: 12,
-        fontWeight: 'bold',
-        color: '#fff',
-        textShadowColor: 'rgba(0, 0, 0, 0.75)',
-        textShadowOffset: { width: 0, height: 1 },
-        textShadowRadius: 2,
+    dayTextBelowFlag: {
+        fontSize: 11,
+        fontWeight: '600',
     },
 });
 
