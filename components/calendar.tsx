@@ -4,7 +4,7 @@ import { getFlagSVG } from '@/constants/flags';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useState } from 'react';
-import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 
 export interface DateCountry {
     [dateKey: string]: string; // dateKey -> country code
@@ -26,7 +26,7 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
         'July', 'August', 'September', 'October', 'November', 'December'
     ];
 
-    const dayNames = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const dayNames = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
     const getDaysInMonth = (date: Date) => {
         const year = date.getFullYear();
@@ -37,7 +37,9 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
     const getFirstDayOfMonth = (date: Date) => {
         const year = date.getFullYear();
         const month = date.getMonth();
-        return new Date(year, month, 1).getDay();
+        const day = new Date(year, month, 1).getDay();
+        // Adjust so Monday is 0 instead of Sunday
+        return day === 0 ? 6 : day - 1;
     };
 
     const previousMonth = () => {
@@ -74,6 +76,8 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
             const isToday = date.getTime() === today.getTime();
             const countryCode = dateCountries[dateKey];
             const FlagSVG = countryCode ? getFlagSVG(countryCode) : null;
+            const dayOfWeek = date.getDay();
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
 
             days.push(
                 <TouchableOpacity
@@ -86,7 +90,7 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                         isToday && styles.todayDay,
                     ]}>
                         {FlagSVG ? (
-                            <View style={styles.flagCircle}>
+                            <ThemedView style={styles.flagCircle}>
                                 <FlagSVG
                                     width="100%"
                                     height="100%"
@@ -95,14 +99,16 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                                 <ThemedText style={[
                                     styles.dayTextOverFlag,
                                     isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
                                 ]}>
                                     {day}
                                 </ThemedText>
-                            </View>
+                            </ThemedView>
                         ) : (
                             <ThemedText style={[
                                 styles.dayText,
                                 isToday && styles.todayText,
+                                isWeekend && styles.weekendDayText,
                             ]}>
                                 {day}
                             </ThemedText>
@@ -134,9 +140,14 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
 
             {/* Day names */}
             <ThemedView style={styles.dayNamesRow}>
-                {dayNames.map((day) => (
+                {dayNames.map((day, index) => (
                     <ThemedView key={day} style={styles.dayNameCell}>
-                        <ThemedText style={styles.dayNameText}>{day}</ThemedText>
+                        <ThemedText style={[
+                            styles.dayNameText,
+                            (index === 5 || index === 6) && styles.weekendText
+                        ]}>
+                            {day}
+                        </ThemedText>
                     </ThemedView>
                 ))}
             </ThemedView>
@@ -188,6 +199,10 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         opacity: 0.6,
     },
+    weekendText: {
+        color: '#e74c3c',
+        opacity: 1,
+    },
     calendarGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
@@ -212,6 +227,9 @@ const styles = StyleSheet.create({
     todayText: {
         color: '#fff',
         fontWeight: 'bold',
+    },
+    weekendDayText: {
+        color: '#e74c3c',
     },
     flagCircle: {
         width: 36,
