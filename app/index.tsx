@@ -11,6 +11,24 @@ export default function HomeScreen() {
     const [showCountrySelector, setShowCountrySelector] = useState(false);
     const [currentSelectedDate, setCurrentSelectedDate] = useState<Date | null>(null);
 
+    // Calculate country counts dynamically
+    const getCountryCounts = () => {
+        const counts: { [flag: string]: { count: number; name: string } } = {};
+
+        Object.values(dateCountries).forEach((flag) => {
+            if (!counts[flag]) {
+                counts[flag] = { count: 0, name: flag };
+            }
+            counts[flag].count++;
+        });
+
+        return Object.entries(counts)
+            .map(([flag, data]) => ({ flag, count: data.count }))
+            .sort((a, b) => b.count - a.count);
+    };
+
+    const countryCounts = getCountryCounts();
+
     const handleDatePress = (date: Date) => {
         console.log('Date pressed:', date);
         setCurrentSelectedDate(date);
@@ -62,12 +80,22 @@ export default function HomeScreen() {
                         </ThemedText>
                     </TouchableOpacity>
 
-                    <ThemedView style={styles.statsSection}>
-                        <ThemedView style={styles.countryRow}>
-                            <ThemedText style={styles.countryName}>🇨🇦 Canada</ThemedText>
-                            <ThemedText style={styles.countryDays}>2</ThemedText>
+                    {countryCounts.length > 0 && (
+                        <ThemedView style={styles.statsSection}>
+                            {countryCounts.map(({ flag, count }, index) => (
+                                <ThemedView
+                                    key={flag}
+                                    style={[
+                                        styles.countryRow,
+                                        index === countryCounts.length - 1 && styles.countryRowLast
+                                    ]}
+                                >
+                                    <ThemedText style={styles.countryName}>{flag}</ThemedText>
+                                    <ThemedText style={styles.countryDays}>{count}</ThemedText>
+                                </ThemedView>
+                            ))}
                         </ThemedView>
-                    </ThemedView>
+                    )}
 
                     <Calendar
                         selectedDates={selectedDates}
@@ -127,6 +155,9 @@ const styles = StyleSheet.create({
     },
     statsSection: {
         marginBottom: 20,
+        borderRadius: 12,
+        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+        overflow: 'hidden',
     },
     statsTitle: {
         fontSize: 14,
@@ -138,8 +169,11 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: 16,
-        borderRadius: 12,
-        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(128, 128, 128, 0.2)',
+    },
+    countryRowLast: {
+        borderBottomWidth: 0,
     },
     countryName: {
         fontSize: 16,
