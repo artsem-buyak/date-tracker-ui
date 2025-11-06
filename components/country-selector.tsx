@@ -2,7 +2,8 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { getFlagSVG } from '@/constants/flags';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 
 interface Country {
     name: string;
@@ -207,16 +208,20 @@ export function CountrySelector({
     onRemove
 }: CountrySelectorProps) {
     const colorScheme = useColorScheme();
+    const [searchQuery, setSearchQuery] = useState('');
 
-    const formatDate = (date: Date | null) => {
-        if (!date) return '';
-        return date.toLocaleDateString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    };
+    // Clear search input when modal opens
+    useEffect(() => {
+        if (visible) {
+            setSearchQuery('');
+        }
+    }, [visible]);
+
+    const filteredCountries = COUNTRIES.filter(country =>
+        country.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const isDark = colorScheme === 'dark';
 
     return (
         <Modal
@@ -235,9 +240,6 @@ export function CountrySelector({
                         <ThemedText type="subtitle" style={styles.modalTitle}>
                             Select Country
                         </ThemedText>
-                        <ThemedText style={styles.dateText}>
-                            {formatDate(selectedDate)}
-                        </ThemedText>
                         <TouchableOpacity
                             style={styles.closeButton}
                             onPress={onClose}
@@ -246,11 +248,29 @@ export function CountrySelector({
                         </TouchableOpacity>
                     </ThemedView>
 
+                    <ThemedView style={styles.searchContainer}>
+                        <TextInput
+                            style={[
+                                styles.searchInput,
+                                {
+                                    color: isDark ? '#fff' : '#000',
+                                    backgroundColor: isDark ? '#333' : '#fff',
+                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(128, 128, 128, 0.3)'
+                                }
+                            ]}
+                            placeholder="Search countries..."
+                            placeholderTextColor="#999"
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            autoCorrect={false}
+                        />
+                    </ThemedView>
+
                     <ScrollView
                         style={styles.countriesList}
                         showsVerticalScrollIndicator={true}
                     >
-                        {COUNTRIES.map((country) => {
+                        {filteredCountries.map((country) => {
                             const FlagSVG = getFlagSVG(country.code);
                             return (
                                 <TouchableOpacity
@@ -315,17 +335,26 @@ const styles = StyleSheet.create({
     },
     modalHeader: {
         padding: 20,
+        paddingBottom: 15,
         borderBottomWidth: 1,
         borderBottomColor: 'rgba(128, 128, 128, 0.2)',
     },
     modalTitle: {
         fontSize: 20,
         fontWeight: 'bold',
-        marginBottom: 8,
     },
-    dateText: {
-        fontSize: 14,
-        opacity: 0.7,
+    searchContainer: {
+        padding: 16,
+        paddingTop: 12,
+        paddingBottom: 12,
+        backgroundColor: 'transparent',
+    },
+    searchInput: {
+        height: 44,
+        borderWidth: 1,
+        borderRadius: 8,
+        paddingHorizontal: 16,
+        fontSize: 16,
     },
     closeButton: {
         position: 'absolute',
