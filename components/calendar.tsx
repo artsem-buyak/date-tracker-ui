@@ -61,14 +61,70 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        // Empty cells before first day of month
-        for (let i = 0; i < firstDay; i++) {
+        // Get previous month's last days
+        const prevMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 0);
+        const daysInPrevMonth = prevMonth.getDate();
+
+        // Previous month days
+        for (let i = firstDay - 1; i >= 0; i--) {
+            const day = daysInPrevMonth - i;
+            const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, day);
+            const dateKey = formatDateKey(date);
+            const isToday = date.getTime() === today.getTime();
+            const countryCode = dateCountries[dateKey];
+            const FlagSVG = countryCode ? getFlagSVG(countryCode) : null;
+            const dayOfWeek = date.getDay();
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
             days.push(
-                <ThemedView key={`empty-${i}`} style={styles.dayCell} />
+                <TouchableOpacity
+                    key={`prev-${day}`}
+                    style={styles.dayCell}
+                    onPress={() => onDatePress?.(date)}
+                >
+                    <ThemedView style={styles.dayContent}>
+                        {FlagSVG ? (
+                            <ThemedView style={styles.flagContainer}>
+                                <ThemedView style={[
+                                    styles.flagCircle,
+                                    isToday && styles.todayCircle,
+                                ]}>
+                                    <FlagSVG
+                                        width="100%"
+                                        height="100%"
+                                        viewBox="0 0 512 512"
+                                    />
+                                </ThemedView>
+                                <ThemedText style={[
+                                    styles.dayTextBelowFlag,
+                                    styles.otherMonthText,
+                                    isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </ThemedView>
+                        ) : (
+                            <ThemedView style={[
+                                styles.dayTextContainer,
+                                isToday && styles.todayCircle,
+                            ]}>
+                                <ThemedText style={[
+                                    styles.dayText,
+                                    styles.otherMonthText,
+                                    isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </ThemedView>
+                        )}
+                    </ThemedView>
+                </TouchableOpacity>
             );
         }
 
-        // Days of the month
+        // Current month days
         for (let day = 1; day <= daysInMonth; day++) {
             const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
             const dateKey = formatDateKey(date);
@@ -77,7 +133,7 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
             const countryCode = dateCountries[dateKey];
             const FlagSVG = countryCode ? getFlagSVG(countryCode) : null;
             const dayOfWeek = date.getDay();
-            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6; // Sunday or Saturday
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
             days.push(
                 <TouchableOpacity
@@ -113,6 +169,67 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
                             ]}>
                                 <ThemedText style={[
                                     styles.dayText,
+                                    isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </ThemedView>
+                        )}
+                    </ThemedView>
+                </TouchableOpacity>
+            );
+        }
+
+        // Next month days to complete the grid
+        const totalCells = days.length;
+        const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+
+        for (let day = 1; day <= remainingCells; day++) {
+            const date = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, day);
+            const dateKey = formatDateKey(date);
+            const isToday = date.getTime() === today.getTime();
+            const countryCode = dateCountries[dateKey];
+            const FlagSVG = countryCode ? getFlagSVG(countryCode) : null;
+            const dayOfWeek = date.getDay();
+            const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+
+            days.push(
+                <TouchableOpacity
+                    key={`next-${day}`}
+                    style={styles.dayCell}
+                    onPress={() => onDatePress?.(date)}
+                >
+                    <ThemedView style={styles.dayContent}>
+                        {FlagSVG ? (
+                            <ThemedView style={styles.flagContainer}>
+                                <ThemedView style={[
+                                    styles.flagCircle,
+                                    isToday && styles.todayCircle,
+                                ]}>
+                                    <FlagSVG
+                                        width="100%"
+                                        height="100%"
+                                        viewBox="0 0 512 512"
+                                    />
+                                </ThemedView>
+                                <ThemedText style={[
+                                    styles.dayTextBelowFlag,
+                                    styles.otherMonthText,
+                                    isToday && styles.todayText,
+                                    isWeekend && styles.weekendDayText,
+                                ]}>
+                                    {day}
+                                </ThemedText>
+                            </ThemedView>
+                        ) : (
+                            <ThemedView style={[
+                                styles.dayTextContainer,
+                                isToday && styles.todayCircle,
+                            ]}>
+                                <ThemedText style={[
+                                    styles.dayText,
+                                    styles.otherMonthText,
                                     isToday && styles.todayText,
                                     isWeekend && styles.weekendDayText,
                                 ]}>
@@ -263,6 +380,9 @@ const styles = StyleSheet.create({
     },
     weekendDayText: {
         color: '#e74c3c',
+    },
+    otherMonthText: {
+        opacity: 0.3,
     },
     flagContainer: {
         alignItems: 'center',
