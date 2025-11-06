@@ -172,12 +172,14 @@ const styles = StyleSheet.create({
         padding: 16,
         borderRadius: 12,
         marginVertical: 10,
+        backgroundColor: '#EEF0F2',
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 20,
+        backgroundColor: 'transparent',
     },
     monthYear: {
         fontSize: 18,
@@ -195,11 +197,13 @@ const styles = StyleSheet.create({
     dayNamesRow: {
         flexDirection: 'row',
         marginBottom: 10,
+        backgroundColor: 'transparent',
     },
     dayNameCell: {
         flex: 1,
         alignItems: 'center',
         paddingVertical: 8,
+        backgroundColor: 'transparent',
     },
     dayNameText: {
         fontSize: 12,
@@ -213,11 +217,13 @@ const styles = StyleSheet.create({
     calendarGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
+        backgroundColor: 'transparent',
     },
     dayCell: {
         width: '14.28%', // 100% / 7 days
         aspectRatio: 0.75, // Make cells taller to accommodate flag + text
         padding: 2,
+        backgroundColor: 'transparent',
     },
     dayContent: {
         flex: 1,
@@ -225,6 +231,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderRadius: 8,
         paddingTop: 4,
+        backgroundColor: 'transparent',
     },
     dayTextContainer: {
         width: 32,
@@ -233,6 +240,7 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: 'transparent',
     },
     todayCircle: {
         width: 40,
@@ -260,6 +268,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
+        backgroundColor: 'transparent',
     },
     flagCircle: {
         width: 32,
@@ -268,12 +277,13 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
         justifyContent: 'center',
         alignItems: 'center',
+        backgroundColor: 'transparent',
     },
     flagEmoji: {
         fontSize: 24,
     },
     dayTextBelowFlag: {
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: '600',
         color: '#888',
     },
