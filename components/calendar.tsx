@@ -275,6 +275,7 @@ const styles = StyleSheet.create({
     dayTextBelowFlag: {
         fontSize: 11,
         fontWeight: '600',
+        color: '#888',
     },
 });
 
