@@ -170,7 +170,7 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
 const styles = StyleSheet.create({
     container: {
         padding: 16,
-        borderRadius: 12,
+        borderRadius: 25,
         marginVertical: 10,
         backgroundColor: '#EEF0F2',
     },
