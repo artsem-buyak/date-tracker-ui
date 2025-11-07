@@ -4,14 +4,32 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { COUNTRY_NAMES } from '@/constants/countries';
 import { getFlagSVG } from '@/constants/flags';
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+
+const travelIcon = require('@/assets/images/travel-icon.png');
 
 export default function HomeScreen() {
     const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
     const [dateCountries, setDateCountries] = useState<DateCountry>({});
     const [showCountrySelector, setShowCountrySelector] = useState(false);
     const [currentSelectedDate, setCurrentSelectedDate] = useState<Date | null>(null);
+    const [currentMonth, setCurrentMonth] = useState(new Date());
+    const monthScrollViewRef = useRef<ScrollView>(null);
+
+    // Scroll to current month on mount and when month changes
+    useEffect(() => {
+        const monthIndex = currentMonth.getMonth();
+        const buttonWidth = 72; // 60px width + 12px gap
+        const scrollPosition = monthIndex * buttonWidth - 150; // Center the selected month
+
+        setTimeout(() => {
+            monthScrollViewRef.current?.scrollTo({
+                x: Math.max(0, scrollPosition),
+                animated: true,
+            });
+        }, 100);
+    }, [currentMonth]);
 
     // Calculate country counts dynamically
     const getCountryCounts = () => {
@@ -70,9 +88,48 @@ export default function HomeScreen() {
         <ThemedView style={styles.container}>
             <ScrollView style={styles.scrollView}>
                 <View style={styles.blueHeader}>
-                    <ThemedText type="title" style={styles.headerTitle}>
-                        Days{'\n'}Tracker
-                    </ThemedText>
+                    <View style={styles.headerTopRow}>
+                        <ThemedText type="title" style={styles.headerTitle}>
+                            Days{'\n'}Tracker
+                        </ThemedText>
+
+                        <View style={styles.headerButtons}>
+                            <TouchableOpacity style={styles.iconButton}>
+                                <View style={styles.iconContent}>
+                                    <ThemedText style={styles.plusIcon}>+</ThemedText>
+                                    <Image
+                                        source={travelIcon}
+                                        style={styles.travelIcon}
+                                        resizeMode="contain"
+                                    />
+                                </View>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    <ScrollView
+                        ref={monthScrollViewRef}
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={styles.monthSelector}
+                        contentContainerStyle={styles.monthSelectorContent}
+                    >
+                        {Array.from({ length: 12 }, (_, i) => {
+                            const date = new Date(currentMonth.getFullYear(), i, 1);
+                            const monthName = date.toLocaleString('en-US', { month: 'short' });
+                            const isSelected = i === currentMonth.getMonth();
+
+                            return (
+                                <TouchableOpacity
+                                    key={i}
+                                    style={[styles.monthButton, isSelected && styles.monthButtonSelected]}
+                                    onPress={() => setCurrentMonth(new Date(currentMonth.getFullYear(), i, 1))}
+                                >
+                                    <ThemedText style={styles.monthButtonText}>{monthName}</ThemedText>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </ScrollView>
                 </View>
 
                 <ThemedView style={styles.content}>
@@ -80,6 +137,8 @@ export default function HomeScreen() {
                         selectedDates={selectedDates}
                         dateCountries={dateCountries}
                         onDatePress={handleDatePress}
+                        currentMonth={currentMonth}
+                        onMonthChange={setCurrentMonth}
                     />
 
                     {countryCounts.length > 0 && (
@@ -144,15 +203,77 @@ const styles = StyleSheet.create({
     },
     blueHeader: {
         backgroundColor: '#177BDE',
-        paddingTop: 60,
+        paddingTop: 90,
         paddingHorizontal: 20,
-        paddingBottom: 30,
+        paddingBottom: 50,
+    },
+    headerTopRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+    },
+    headerButtons: {
+        flexDirection: 'row',
+        gap: 12,
+        marginTop: 0,
+    },
+    iconButton: {
+        width: 90,
+        height: 56,
+        borderRadius: 16,
+        backgroundColor: 'rgba(0, 0, 0, 0.15)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    iconContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 10,
+    },
+    travelIcon: {
+        width: 28,
+        height: 28,
+        tintColor: '#fff',
+    },
+    plusIcon: {
+        fontSize: 24,
+        color: '#fff',
+        fontWeight: '300',
+        marginTop: -2,
     },
     headerTitle: {
         textAlign: 'left',
-        fontSize: 28,
-        fontWeight: 'bold',
+        fontSize: 32,
+        fontWeight: '900',
         color: '#fff',
+        letterSpacing: -0.5,
+        marginBottom: 10,
+    },
+    monthSelector: {
+        marginTop: 20,
+    },
+    monthSelectorContent: {
+        paddingRight: 20,
+        gap: 12,
+    },
+    monthButton: {
+        width: 60,
+        height: 60,
+        borderRadius: 16,
+        backgroundColor: 'rgba(0, 0, 0, 0.15)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    monthButtonSelected: {
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        borderColor: '#fff',
+    },
+    monthButtonText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
     },
     content: {
         padding: 20,

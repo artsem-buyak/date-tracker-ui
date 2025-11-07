@@ -14,12 +14,15 @@ interface CalendarProps {
     selectedDates?: Set<string>;
     dateCountries?: DateCountry;
     onDatePress?: (date: Date) => void;
+    currentMonth?: Date;
+    onMonthChange?: (date: Date) => void;
 }
 
-export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDatePress }: CalendarProps) {
+export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDatePress, currentMonth, onMonthChange }: CalendarProps) {
     const colorScheme = useColorScheme();
     const colors = Colors[colorScheme ?? 'light'];
-    const [currentDate, setCurrentDate] = useState(new Date());
+    const [internalDate, setInternalDate] = useState(new Date());
+    const currentDate = currentMonth || internalDate;
 
     const monthNames = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -43,11 +46,21 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
     };
 
     const previousMonth = () => {
-        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+        const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+        if (onMonthChange) {
+            onMonthChange(newDate);
+        } else {
+            setInternalDate(newDate);
+        }
     };
 
     const nextMonth = () => {
-        setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+        const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+        if (onMonthChange) {
+            onMonthChange(newDate);
+        } else {
+            setInternalDate(newDate);
+        }
     };
 
     const formatDateKey = (date: Date) => {
@@ -247,18 +260,38 @@ export function Calendar({ selectedDates = new Set(), dateCountries = {}, onDate
 
     return (
         <ThemedView style={styles.container}>
-            {/* Header with month/year and navigation */}
-            <ThemedView style={styles.header}>
-                <TouchableOpacity onPress={previousMonth} style={styles.navButton}>
-                    <ThemedText style={styles.navText}>‹</ThemedText>
+            {/* Year switcher */}
+            <ThemedView style={styles.yearSwitcher}>
+                <TouchableOpacity
+                    onPress={() => {
+                        const newDate = new Date(currentDate.getFullYear() - 1, currentDate.getMonth(), 1);
+                        if (onMonthChange) {
+                            onMonthChange(newDate);
+                        } else {
+                            setInternalDate(newDate);
+                        }
+                    }}
+                    style={styles.yearButton}
+                >
+                    <ThemedText style={styles.yearNavText}>‹</ThemedText>
                 </TouchableOpacity>
 
-                <ThemedText style={styles.monthYear}>
-                    {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
+                <ThemedText style={styles.yearText}>
+                    {currentDate.getFullYear()}
                 </ThemedText>
 
-                <TouchableOpacity onPress={nextMonth} style={styles.navButton}>
-                    <ThemedText style={styles.navText}>›</ThemedText>
+                <TouchableOpacity
+                    onPress={() => {
+                        const newDate = new Date(currentDate.getFullYear() + 1, currentDate.getMonth(), 1);
+                        if (onMonthChange) {
+                            onMonthChange(newDate);
+                        } else {
+                            setInternalDate(newDate);
+                        }
+                    }}
+                    style={styles.yearButton}
+                >
+                    <ThemedText style={styles.yearNavText}>›</ThemedText>
                 </TouchableOpacity>
             </ThemedView>
 
@@ -290,6 +323,29 @@ const styles = StyleSheet.create({
         borderRadius: 25,
         marginVertical: 10,
         backgroundColor: '#EEF0F2',
+    },
+    yearSwitcher: {
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 15,
+        backgroundColor: 'transparent',
+    },
+    yearButton: {
+        padding: 8,
+        width: 40,
+        alignItems: 'center',
+    },
+    yearNavText: {
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#999',
+    },
+    yearText: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginHorizontal: 20,
+        color: '#999',
     },
     header: {
         flexDirection: 'row',
