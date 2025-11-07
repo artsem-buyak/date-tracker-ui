@@ -69,11 +69,11 @@ export default function HomeScreen() {
     return (
         <ThemedView style={styles.container}>
             <ScrollView style={styles.scrollView}>
-                <ThemedView style={styles.header}>
-                    <ThemedText type="title" style={styles.title}>
-                        Country Days Tracker
+                <View style={styles.blueHeader}>
+                    <ThemedText type="title" style={styles.headerTitle}>
+                        Days{'\n'}Tracker
                     </ThemedText>
-                </ThemedView>
+                </View>
 
                 <ThemedView style={styles.content}>
                     <Calendar
@@ -142,20 +142,26 @@ const styles = StyleSheet.create({
     scrollView: {
         flex: 1,
     },
-    header: {
+    blueHeader: {
+        backgroundColor: '#177BDE',
         paddingTop: 60,
         paddingHorizontal: 20,
-        paddingBottom: 20,
+        paddingBottom: 30,
     },
-    title: {
-        textAlign: 'center',
-        fontSize: 20,
+    headerTitle: {
+        textAlign: 'left',
+        fontSize: 28,
+        fontWeight: 'bold',
+        color: '#fff',
     },
     content: {
         padding: 20,
+        backgroundColor: '#fff',
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        marginTop: -20,
     },
     statsSection: {
-        marginBottom: 20,
         borderRadius: 25,
         backgroundColor: '#EEF0F2',
         overflow: 'hidden',
@@ -164,6 +170,7 @@ const styles = StyleSheet.create({
     statsTitle: {
         fontSize: 22,
         fontWeight: 'bold',
+        marginTop: 20,
         marginBottom: 8,
         color: '#000',
     },
