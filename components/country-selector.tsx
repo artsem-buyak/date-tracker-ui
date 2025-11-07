@@ -258,7 +258,7 @@ export function CountrySelector({
                                     borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(128, 128, 128, 0.3)'
                                 }
                             ]}
-                            placeholder="Search countries..."
+                            placeholder="Search country..."
                             placeholderTextColor="#999"
                             value={searchQuery}
                             onChangeText={setSearchQuery}

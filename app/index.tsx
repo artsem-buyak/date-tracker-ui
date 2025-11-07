@@ -5,7 +5,7 @@ import { ThemedView } from '@/components/themed-view';
 import { COUNTRY_NAMES } from '@/constants/countries';
 import { getFlagSVG } from '@/constants/flags';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 export default function HomeScreen() {
     const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
@@ -76,48 +76,45 @@ export default function HomeScreen() {
                 </ThemedView>
 
                 <ThemedView style={styles.content}>
-                    <TouchableOpacity style={styles.addButton}>
-                        <ThemedText style={styles.addButtonText}>
-                            + Add Widget
-                        </ThemedText>
-                    </TouchableOpacity>
-
-                    {countryCounts.length > 0 && (
-                        <ThemedView style={styles.statsSection}>
-                            {countryCounts.slice(0, 3).map(({ code, count, name }, index) => {
-                                const FlagSVG = getFlagSVG(code);
-                                return (
-                                    <ThemedView
-                                        key={code}
-                                        style={[
-                                            styles.countryRow,
-                                            index === Math.min(countryCounts.length, 3) - 1 && styles.countryRowLast
-                                        ]}
-                                    >
-                                        <View style={styles.countryInfo}>
-                                            <View style={styles.flagCircleSmall}>
-                                                {FlagSVG && (
-                                                    <FlagSVG
-                                                        width="100%"
-                                                        height="100%"
-                                                        viewBox="0 0 512 512"
-                                                    />
-                                                )}
-                                            </View>
-                                            <ThemedText style={styles.countryName}>{name}</ThemedText>
-                                        </View>
-                                        <ThemedText style={styles.countryDays}>{count}</ThemedText>
-                                    </ThemedView>
-                                );
-                            })}
-                        </ThemedView>
-                    )}
-
                     <Calendar
                         selectedDates={selectedDates}
                         dateCountries={dateCountries}
                         onDatePress={handleDatePress}
                     />
+
+                    {countryCounts.length > 0 && (
+                        <>
+                            <ThemedText style={styles.statsTitle}>Top Countries</ThemedText>
+                            <ThemedView style={styles.statsSection}>
+                                {countryCounts.slice(0, 3).map(({ code, count, name }, index) => {
+                                    const FlagSVG = getFlagSVG(code);
+                                    return (
+                                        <ThemedView
+                                            key={code}
+                                            style={[
+                                                styles.countryRow,
+                                                index === Math.min(countryCounts.length, 3) - 1 && styles.countryRowLast
+                                            ]}
+                                        >
+                                            <View style={styles.countryInfo}>
+                                                <View style={styles.flagCircleSmall}>
+                                                    {FlagSVG && (
+                                                        <FlagSVG
+                                                            width="100%"
+                                                            height="100%"
+                                                            viewBox="0 0 512 512"
+                                                        />
+                                                    )}
+                                                </View>
+                                                <ThemedText style={styles.countryName}>{name}</ThemedText>
+                                            </View>
+                                            <ThemedText style={styles.countryDays}>{count}</ThemedText>
+                                        </ThemedView>
+                                    );
+                                })}
+                            </ThemedView>
+                        </>
+                    )}
                 </ThemedView>
             </ScrollView>
 
@@ -157,18 +154,6 @@ const styles = StyleSheet.create({
     content: {
         padding: 20,
     },
-    addButton: {
-        backgroundColor: '#FF6B35',
-        padding: 16,
-        borderRadius: 8,
-        alignItems: 'center',
-        marginBottom: 20,
-    },
-    addButtonText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
     statsSection: {
         marginBottom: 20,
         borderRadius: 25,
@@ -177,9 +162,10 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     statsTitle: {
-        fontSize: 14,
-        marginBottom: 12,
-        opacity: 0.8,
+        fontSize: 22,
+        fontWeight: 'bold',
+        marginBottom: 8,
+        color: '#000',
     },
     countryRow: {
         flexDirection: 'row',
