@@ -371,6 +371,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         marginBottom: 10,
         backgroundColor: 'transparent',
+        width: '100%',
     },
     dayNameCell: {
         flex: 1,
@@ -381,6 +382,7 @@ const styles = StyleSheet.create({
     dayNameText: {
         fontSize: 12,
         fontWeight: '600',
+        color: '#000',
         opacity: 0.6,
     },
     weekendText: {
@@ -391,10 +393,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         backgroundColor: 'transparent',
+        width: '100%',
     },
     dayCell: {
         width: '14.28%', // 100% / 7 days
-        aspectRatio: 0.75, // Make cells taller to accommodate flag + text
+        aspectRatio: 0.75,
         padding: 2,
         backgroundColor: 'transparent',
     },
@@ -430,6 +433,7 @@ const styles = StyleSheet.create({
     },
     dayText: {
         fontSize: 16,
+        color: '#000',
     },
     todayText: {
         fontWeight: 'bold',
