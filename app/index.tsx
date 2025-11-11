@@ -86,7 +86,10 @@ export default function HomeScreen() {
 
     return (
         <ThemedView style={styles.container}>
-            <ScrollView style={styles.scrollView}>
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollViewContent}
+            >
                 <View style={styles.blueHeader}>
                     <View style={styles.headerTopRow}>
                         <ThemedText type="title" style={styles.headerTitle}>
@@ -197,9 +200,13 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+        backgroundColor: '#177BDE',
     },
     scrollView: {
         flex: 1,
+    },
+    scrollViewContent: {
+        flexGrow: 1,
     },
     blueHeader: {
         backgroundColor: '#177BDE',
@@ -278,9 +285,10 @@ const styles = StyleSheet.create({
     content: {
         padding: 20,
         backgroundColor: '#fff',
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
+        borderRadius: 24,
         marginTop: -20,
+        minHeight: 600,
+        flex: 1,
     },
     statsSection: {
         borderRadius: 25,
