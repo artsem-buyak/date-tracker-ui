@@ -1,5 +1,4 @@
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { getFlagSVG } from '@/constants/flags';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useEffect, useState } from 'react';
@@ -235,8 +234,8 @@ export function CountrySelector({
                     style={styles.overlayTouchable}
                     onPress={onClose}
                 />
-                <ThemedView style={styles.modalContent}>
-                    <ThemedView style={styles.modalHeader}>
+                <View style={styles.modalContent}>
+                    <View style={styles.modalHeader}>
                         <ThemedText type="subtitle" style={styles.modalTitle}>
                             Select Country
                         </ThemedText>
@@ -246,25 +245,18 @@ export function CountrySelector({
                         >
                             <ThemedText style={styles.closeButtonText}>✕</ThemedText>
                         </TouchableOpacity>
-                    </ThemedView>
+                    </View>
 
-                    <ThemedView style={styles.searchContainer}>
+                    <View style={styles.searchContainer}>
                         <TextInput
-                            style={[
-                                styles.searchInput,
-                                {
-                                    color: isDark ? '#fff' : '#000',
-                                    backgroundColor: isDark ? '#333' : '#fff',
-                                    borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : 'rgba(128, 128, 128, 0.3)'
-                                }
-                            ]}
+                            style={styles.searchInput}
                             placeholder="Search country..."
                             placeholderTextColor="#999"
                             value={searchQuery}
                             onChangeText={setSearchQuery}
                             autoCorrect={false}
                         />
-                    </ThemedView>
+                    </View>
 
                     <ScrollView
                         style={styles.countriesList}
@@ -291,7 +283,7 @@ export function CountrySelector({
                                             />
                                         )}
                                     </View>
-                                    <ThemedText style={styles.countryName}>
+                                    <ThemedText style={styles.countryName} lightColor="#000" darkColor="#000">
                                         {country.name}
                                     </ThemedText>
                                 </TouchableOpacity>
@@ -312,7 +304,7 @@ export function CountrySelector({
                             </ThemedText>
                         </TouchableOpacity>
                     )}
-                </ThemedView>
+                </View>
             </View>
         </Modal>
     );
@@ -328,33 +320,34 @@ const styles = StyleSheet.create({
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     modalContent: {
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
         height: '80%',
         paddingBottom: 40,
+        backgroundColor: '#fff',
     },
     modalHeader: {
         padding: 20,
         paddingBottom: 15,
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(128, 128, 128, 0.2)',
+        backgroundColor: '#177BDE',
     },
     modalTitle: {
         fontSize: 20,
         fontWeight: 'bold',
+        color: '#fff',
     },
     searchContainer: {
         padding: 16,
         paddingTop: 12,
         paddingBottom: 12,
-        backgroundColor: 'transparent',
+        backgroundColor: '#fff',
     },
     searchInput: {
         height: 44,
-        borderWidth: 1,
-        borderRadius: 8,
+        borderWidth: 0,
+        borderRadius: 12,
         paddingHorizontal: 16,
         fontSize: 16,
+        backgroundColor: '#EEF0F2',
+        color: '#000',
     },
     closeButton: {
         position: 'absolute',
@@ -367,17 +360,20 @@ const styles = StyleSheet.create({
     },
     closeButtonText: {
         fontSize: 24,
+        color: '#fff',
     },
     countriesList: {
         flex: 1,
         minHeight: 200,
+        backgroundColor: '#fff',
     },
     countryItem: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: 'rgba(128, 128, 128, 0.1)',
+        borderBottomColor: '#EEF0F2',
+        backgroundColor: '#fff',
     },
     flagCircle: {
         width: 44,
@@ -387,20 +383,21 @@ const styles = StyleSheet.create({
         marginRight: 16,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+        backgroundColor: '#EEF0F2',
     },
     flagEmoji: {
         fontSize: 28,
     },
     countryName: {
         fontSize: 16,
+        color: '#000',
     },
     removeButton: {
         margin: 20,
         marginTop: 10,
         padding: 16,
-        backgroundColor: '#FF6B6B',
-        borderRadius: 8,
+        backgroundColor: '#177BDE',
+        borderRadius: 12,
         alignItems: 'center',
     },
     removeButtonText: {
