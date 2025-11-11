@@ -326,10 +326,12 @@ const styles = StyleSheet.create({
     },
     countryName: {
         fontSize: 16,
+        color: '#000',
     },
     countryDays: {
         fontSize: 24,
         fontWeight: 'bold',
+        color: '#000',
     },
     mapTitle: {
         fontSize: 14,
