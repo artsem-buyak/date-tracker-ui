@@ -1,11 +1,10 @@
-import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
+const assert = require('node:assert/strict');
+const { describe, test } = require('node:test');
 
-import {
+const {
     addCountryToDay,
     applyTrip,
     countCountryDays,
-    type DayCountries,
     dateRangeKeys,
     findTripConflicts,
     formatCountryNames,
@@ -14,7 +13,7 @@ import {
     replaceCountryAt,
     setDayCountry,
     toDateKey,
-} from '@/utils/day-countries';
+} = require('@/utils/day-countries');
 
 const DAY = '2025-06-03';
 
@@ -44,12 +43,12 @@ describe('a single day', () => {
     });
 
     test('adding the same country again does nothing', () => {
-        const days: DayCountries = { [DAY]: ['FR'] };
+        const days = { [DAY]: ['FR'] };
         assert.equal(addCountryToDay(days, DAY, 'FR'), days);
     });
 
     test('replace at an index keeps the other country in place', () => {
-        const days: DayCountries = { [DAY]: ['FR', 'IT'] };
+        const days = { [DAY]: ['FR', 'IT'] };
         assert.deepEqual(replaceCountryAt(days, DAY, 1, 'ES')[DAY], ['FR', 'ES']);
         assert.deepEqual(replaceCountryAt(days, DAY, 0, 'ES')[DAY], ['ES', 'IT']);
     });
@@ -68,7 +67,7 @@ describe('a single day', () => {
     });
 
     test('does not mutate the input', () => {
-        const days: DayCountries = { [DAY]: ['FR'] };
+        const days = { [DAY]: ['FR'] };
         addCountryToDay(days, DAY, 'IT');
         setDayCountry(days, DAY, 'ES');
         assert.deepEqual(days, { [DAY]: ['FR'] });
@@ -103,7 +102,7 @@ describe('date ranges', () => {
 });
 
 describe('trips', () => {
-    const days: DayCountries = {
+    const days = {
         '2025-06-01': ['FR'],
         '2025-06-02': ['ES'],
         '2025-06-03': ['IT', 'DE'],
@@ -123,7 +122,7 @@ describe('trips', () => {
     });
 
     test('nothing is addable when every day is full or already has the country', () => {
-        const blocked: DayCountries = { '2025-07-01': ['IT', 'DE'], '2025-07-02': ['ES', 'FR'] };
+        const blocked = { '2025-07-01': ['IT', 'DE'], '2025-07-02': ['ES', 'FR'] };
         const conflicts = findTripConflicts(blocked, ['2025-07-01', '2025-07-02'], 'ES');
         assert.deepEqual(conflicts.addableKeys, []);
         assert.equal(conflicts.conflictKeys.length, 2);
