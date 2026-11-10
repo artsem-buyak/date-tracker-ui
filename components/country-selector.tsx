@@ -1,310 +1,157 @@
+import { ChoiceDialog, DialogButton } from '@/components/choice-dialog';
+import { CountryList } from '@/components/country-list';
+import { FlagCircle } from '@/components/flag-circle';
 import { ThemedText } from '@/components/themed-text';
-import { getFlagSVG } from '@/constants/flags';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { formatCountryNames, getCountryName, MAX_COUNTRIES_PER_DAY } from '@/utils/day-countries';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
-
-interface Country {
-    name: string;
-    code: string;
-}
-
-const COUNTRIES: Country[] = [
-    { name: 'Afghanistan', code: 'AF' },
-    { name: 'Albania', code: 'AL' },
-    { name: 'Algeria', code: 'DZ' },
-    { name: 'Andorra', code: 'AD' },
-    { name: 'Angola', code: 'AO' },
-    { name: 'Argentina', code: 'AR' },
-    { name: 'Armenia', code: 'AM' },
-    { name: 'Australia', code: 'AU' },
-    { name: 'Austria', code: 'AT' },
-    { name: 'Azerbaijan', code: 'AZ' },
-    { name: 'Bahamas', code: 'BS' },
-    { name: 'Bahrain', code: 'BH' },
-    { name: 'Bangladesh', code: 'BD' },
-    { name: 'Barbados', code: 'BB' },
-    { name: 'Belarus', code: 'BY' },
-    { name: 'Belgium', code: 'BE' },
-    { name: 'Belize', code: 'BZ' },
-    { name: 'Benin', code: 'BJ' },
-    { name: 'Bhutan', code: 'BT' },
-    { name: 'Bolivia', code: 'BO' },
-    { name: 'Bosnia and Herzegovina', code: 'BA' },
-    { name: 'Botswana', code: 'BW' },
-    { name: 'Brazil', code: 'BR' },
-    { name: 'Brunei', code: 'BN' },
-    { name: 'Bulgaria', code: 'BG' },
-    { name: 'Burkina Faso', code: 'BF' },
-    { name: 'Burundi', code: 'BI' },
-    { name: 'Cambodia', code: 'KH' },
-    { name: 'Cameroon', code: 'CM' },
-    { name: 'Canada', code: 'CA' },
-    { name: 'Cape Verde', code: 'CV' },
-    { name: 'Central African Republic', code: 'CF' },
-    { name: 'Chad', code: 'TD' },
-    { name: 'Chile', code: 'CL' },
-    { name: 'China', code: 'CN' },
-    { name: 'Colombia', code: 'CO' },
-    { name: 'Comoros', code: 'KM' },
-    { name: 'Congo', code: 'CG' },
-    { name: 'Costa Rica', code: 'CR' },
-    { name: 'Croatia', code: 'HR' },
-    { name: 'Cuba', code: 'CU' },
-    { name: 'Cyprus', code: 'CY' },
-    { name: 'Czech Republic', code: 'CZ' },
-    { name: 'Democratic Republic of the Congo', code: 'CD' },
-    { name: 'Denmark', code: 'DK' },
-    { name: 'Djibouti', code: 'DJ' },
-    { name: 'Dominica', code: 'DM' },
-    { name: 'Dominican Republic', code: 'DO' },
-    { name: 'Ecuador', code: 'EC' },
-    { name: 'Egypt', code: 'EG' },
-    { name: 'El Salvador', code: 'SV' },
-    { name: 'Equatorial Guinea', code: 'GQ' },
-    { name: 'Eritrea', code: 'ER' },
-    { name: 'Estonia', code: 'EE' },
-    { name: 'Ethiopia', code: 'ET' },
-    { name: 'Fiji', code: 'FJ' },
-    { name: 'Finland', code: 'FI' },
-    { name: 'France', code: 'FR' },
-    { name: 'Gabon', code: 'GA' },
-    { name: 'Gambia', code: 'GM' },
-    { name: 'Georgia', code: 'GE' },
-    { name: 'Germany', code: 'DE' },
-    { name: 'Ghana', code: 'GH' },
-    { name: 'Greece', code: 'GR' },
-    { name: 'Grenada', code: 'GD' },
-    { name: 'Guatemala', code: 'GT' },
-    { name: 'Guinea', code: 'GN' },
-    { name: 'Guinea-Bissau', code: 'GW' },
-    { name: 'Guyana', code: 'GY' },
-    { name: 'Haiti', code: 'HT' },
-    { name: 'Honduras', code: 'HN' },
-    { name: 'Hong Kong', code: 'HK' },
-    { name: 'Hungary', code: 'HU' },
-    { name: 'Iceland', code: 'IS' },
-    { name: 'India', code: 'IN' },
-    { name: 'Indonesia', code: 'ID' },
-    { name: 'Iran', code: 'IR' },
-    { name: 'Iraq', code: 'IQ' },
-    { name: 'Ireland', code: 'IE' },
-    { name: 'Israel', code: 'IL' },
-    { name: 'Italy', code: 'IT' },
-    { name: 'Ivory Coast', code: 'CI' },
-    { name: 'Jamaica', code: 'JM' },
-    { name: 'Japan', code: 'JP' },
-    { name: 'Jordan', code: 'JO' },
-    { name: 'Kazakhstan', code: 'KZ' },
-    { name: 'Kenya', code: 'KE' },
-    { name: 'Kuwait', code: 'KW' },
-    { name: 'Kyrgyzstan', code: 'KG' },
-    { name: 'Laos', code: 'LA' },
-    { name: 'Latvia', code: 'LV' },
-    { name: 'Lebanon', code: 'LB' },
-    { name: 'Lesotho', code: 'LS' },
-    { name: 'Liberia', code: 'LR' },
-    { name: 'Libya', code: 'LY' },
-    { name: 'Liechtenstein', code: 'LI' },
-    { name: 'Lithuania', code: 'LT' },
-    { name: 'Luxembourg', code: 'LU' },
-    { name: 'Madagascar', code: 'MG' },
-    { name: 'Malawi', code: 'MW' },
-    { name: 'Malaysia', code: 'MY' },
-    { name: 'Maldives', code: 'MV' },
-    { name: 'Mali', code: 'ML' },
-    { name: 'Malta', code: 'MT' },
-    { name: 'Mauritania', code: 'MR' },
-    { name: 'Mauritius', code: 'MU' },
-    { name: 'Mexico', code: 'MX' },
-    { name: 'Moldova', code: 'MD' },
-    { name: 'Monaco', code: 'MC' },
-    { name: 'Mongolia', code: 'MN' },
-    { name: 'Montenegro', code: 'ME' },
-    { name: 'Morocco', code: 'MA' },
-    { name: 'Mozambique', code: 'MZ' },
-    { name: 'Myanmar', code: 'MM' },
-    { name: 'Namibia', code: 'NA' },
-    { name: 'Nepal', code: 'NP' },
-    { name: 'Netherlands', code: 'NL' },
-    { name: 'New Zealand', code: 'NZ' },
-    { name: 'Nicaragua', code: 'NI' },
-    { name: 'Niger', code: 'NE' },
-    { name: 'Nigeria', code: 'NG' },
-    { name: 'North Korea', code: 'KP' },
-    { name: 'North Macedonia', code: 'MK' },
-    { name: 'Norway', code: 'NO' },
-    { name: 'Oman', code: 'OM' },
-    { name: 'Pakistan', code: 'PK' },
-    { name: 'Palestine', code: 'PS' },
-    { name: 'Panama', code: 'PA' },
-    { name: 'Papua New Guinea', code: 'PG' },
-    { name: 'Paraguay', code: 'PY' },
-    { name: 'Peru', code: 'PE' },
-    { name: 'Philippines', code: 'PH' },
-    { name: 'Poland', code: 'PL' },
-    { name: 'Portugal', code: 'PT' },
-    { name: 'Qatar', code: 'QA' },
-    { name: 'Romania', code: 'RO' },
-    { name: 'Russia', code: 'RU' },
-    { name: 'Rwanda', code: 'RW' },
-    { name: 'Saudi Arabia', code: 'SA' },
-    { name: 'Senegal', code: 'SN' },
-    { name: 'Serbia', code: 'RS' },
-    { name: 'Seychelles', code: 'SC' },
-    { name: 'Sierra Leone', code: 'SL' },
-    { name: 'Singapore', code: 'SG' },
-    { name: 'Slovakia', code: 'SK' },
-    { name: 'Slovenia', code: 'SI' },
-    { name: 'Somalia', code: 'SO' },
-    { name: 'South Africa', code: 'ZA' },
-    { name: 'South Korea', code: 'KR' },
-    { name: 'South Sudan', code: 'SS' },
-    { name: 'Spain', code: 'ES' },
-    { name: 'Sri Lanka', code: 'LK' },
-    { name: 'Sudan', code: 'SD' },
-    { name: 'Suriname', code: 'SR' },
-    { name: 'Sweden', code: 'SE' },
-    { name: 'Switzerland', code: 'CH' },
-    { name: 'Syria', code: 'SY' },
-    { name: 'Taiwan', code: 'TW' },
-    { name: 'Tajikistan', code: 'TJ' },
-    { name: 'Tanzania', code: 'TZ' },
-    { name: 'Thailand', code: 'TH' },
-    { name: 'Togo', code: 'TG' },
-    { name: 'Trinidad and Tobago', code: 'TT' },
-    { name: 'Tunisia', code: 'TN' },
-    { name: 'Turkey', code: 'TR' },
-    { name: 'Turkmenistan', code: 'TM' },
-    { name: 'Uganda', code: 'UG' },
-    { name: 'Ukraine', code: 'UA' },
-    { name: 'United Arab Emirates', code: 'AE' },
-    { name: 'United Kingdom', code: 'GB' },
-    { name: 'United States', code: 'US' },
-    { name: 'Uruguay', code: 'UY' },
-    { name: 'Uzbekistan', code: 'UZ' },
-    { name: 'Vatican City', code: 'VA' },
-    { name: 'Venezuela', code: 'VE' },
-    { name: 'Vietnam', code: 'VN' },
-    { name: 'Yemen', code: 'YE' },
-    { name: 'Zambia', code: 'ZM' },
-    { name: 'Zimbabwe', code: 'ZW' },
-].sort((a, b) => a.name.localeCompare(b.name));
+import { Modal, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface CountrySelectorProps {
     visible: boolean;
     selectedDate: Date | null;
-    onSelectCountry: (countryCode: string) => void;
+    dayCountries: string[];
+    onSetCountry: (code: string) => void;
+    onAddCountry: (code: string) => void;
+    onReplaceCountryAt: (index: number, code: string) => void;
+    onRemoveCountry: (code: string) => void;
     onClose: () => void;
-    onRemove?: () => void;
 }
 
 export function CountrySelector({
     visible,
     selectedDate,
-    onSelectCountry,
+    dayCountries,
+    onSetCountry,
+    onAddCountry,
+    onReplaceCountryAt,
+    onRemoveCountry,
     onClose,
-    onRemove
 }: CountrySelectorProps) {
-    const colorScheme = useColorScheme();
-    const [searchQuery, setSearchQuery] = useState('');
+    const [pendingCode, setPendingCode] = useState<string | null>(null);
 
-    // Clear search input when modal opens
     useEffect(() => {
-        if (visible) {
-            setSearchQuery('');
-        }
+        if (!visible) setPendingCode(null);
     }, [visible]);
 
-    const filteredCountries = COUNTRIES.filter(country =>
-        country.name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    const dateLabel = selectedDate
+        ? selectedDate.toLocaleDateString('en-US', {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+          })
+        : '';
 
-    const isDark = colorScheme === 'dark';
+    const handleSelectCountry = (code: string) => {
+        if (dayCountries.includes(code)) {
+            onClose();
+            return;
+        }
+
+        if (dayCountries.length === 0) {
+            onSetCountry(code);
+            onClose();
+            return;
+        }
+
+        setPendingCode(code);
+    };
+
+    const resolve = (action: () => void) => {
+        action();
+        setPendingCode(null);
+        onClose();
+    };
+
+    const buildDialogButtons = (code: string): DialogButton[] => {
+        const isFull = dayCountries.length >= MAX_COUNTRIES_PER_DAY;
+
+        if (!isFull) {
+            return [
+                { label: 'Add', variant: 'primary', onPress: () => resolve(() => onAddCountry(code)) },
+                { label: 'Replace', variant: 'secondary', onPress: () => resolve(() => onSetCountry(code)) },
+                { label: 'Cancel', variant: 'cancel', onPress: () => setPendingCode(null) },
+            ];
+        }
+
+        return [
+            { label: 'Add', variant: 'primary', disabled: true, onPress: () => {} },
+            ...dayCountries.map(
+                (existing, index): DialogButton => ({
+                    label: `Replace ${getCountryName(existing)}`,
+                    variant: 'primary',
+                    onPress: () => resolve(() => onReplaceCountryAt(index, code)),
+                })
+            ),
+            { label: 'Cancel', variant: 'cancel', onPress: () => setPendingCode(null) },
+        ];
+    };
+
+    const dialogMessage = (code: string) =>
+        dayCountries.length < MAX_COUNTRIES_PER_DAY
+            ? `This day already has country - ${getCountryName(dayCountries[0])}. Add ${getCountryName(
+                  code
+              )} or replace?`
+            : `This day already has ${MAX_COUNTRIES_PER_DAY} countries - ${formatCountryNames(
+                  dayCountries
+              )}. A day can hold up to ${MAX_COUNTRIES_PER_DAY} countries, so ${getCountryName(
+                  code
+              )} can only replace one of them.`;
 
     return (
-        <Modal
-            visible={visible}
-            transparent
-            animationType="slide"
-            onRequestClose={onClose}
-        >
+        <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
             <View style={styles.modalOverlay}>
-                <Pressable
-                    style={styles.overlayTouchable}
-                    onPress={onClose}
-                />
+                <Pressable style={styles.overlayTouchable} onPress={onClose} />
                 <View style={styles.modalContent}>
                     <View style={styles.modalHeader}>
                         <ThemedText type="subtitle" style={styles.modalTitle}>
                             Select Country
                         </ThemedText>
-                        <TouchableOpacity
-                            style={styles.closeButton}
-                            onPress={onClose}
-                        >
+                        {!!dateLabel && <ThemedText style={styles.modalSubtitle}>{dateLabel}</ThemedText>}
+                        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
                             <ThemedText style={styles.closeButtonText}>✕</ThemedText>
                         </TouchableOpacity>
                     </View>
 
-                    <View style={styles.searchContainer}>
-                        <TextInput
-                            style={styles.searchInput}
-                            placeholder="Search country..."
-                            placeholderTextColor="#999"
-                            value={searchQuery}
-                            onChangeText={setSearchQuery}
-                            autoCorrect={false}
-                        />
-                    </View>
-
-                    <ScrollView
-                        style={styles.countriesList}
-                        showsVerticalScrollIndicator={true}
-                    >
-                        {filteredCountries.map((country) => {
-                            const FlagSVG = getFlagSVG(country.code);
-                            return (
-                                <TouchableOpacity
-                                    key={country.code}
-                                    style={styles.countryItem}
-                                    onPress={() => {
-                                        console.log('Selected country:', country.name, country.code);
-                                        onSelectCountry(country.code);
-                                        onClose();
-                                    }}
-                                >
-                                    <View style={styles.flagCircle}>
-                                        {FlagSVG && (
-                                            <FlagSVG
-                                                width="100%"
-                                                height="100%"
-                                                viewBox="0 0 512 512"
-                                            />
-                                        )}
-                                    </View>
-                                    <ThemedText style={styles.countryName} lightColor="#000" darkColor="#000">
-                                        {country.name}
-                                    </ThemedText>
-                                </TouchableOpacity>
-                            );
-                        })}
-                    </ScrollView>
-
-                    {onRemove && (
-                        <TouchableOpacity
-                            style={styles.removeButton}
-                            onPress={() => {
-                                onRemove();
-                                onClose();
-                            }}
-                        >
-                            <ThemedText style={styles.removeButtonText}>
-                                Remove Country
+                    {dayCountries.length > 0 && (
+                        <View style={styles.currentSection}>
+                            <ThemedText style={styles.currentLabel} lightColor="#777" darkColor="#777">
+                                On this day
                             </ThemedText>
-                        </TouchableOpacity>
+                            <View style={styles.chips}>
+                                {dayCountries.map((code) => (
+                                    <View key={code} style={styles.chip}>
+                                        <FlagCircle codes={[code]} size={24} />
+                                        <ThemedText
+                                            style={styles.chipText}
+                                            lightColor="#000"
+                                            darkColor="#000"
+                                        >
+                                            {getCountryName(code)}
+                                        </ThemedText>
+                                        <TouchableOpacity
+                                            style={styles.chipRemove}
+                                            onPress={() => onRemoveCountry(code)}
+                                            accessibilityLabel={`Remove ${getCountryName(code)}`}
+                                        >
+                                            <ThemedText style={styles.chipRemoveText}>✕</ThemedText>
+                                        </TouchableOpacity>
+                                    </View>
+                                ))}
+                            </View>
+                        </View>
                     )}
+
+                    <CountryList onSelectCountry={handleSelectCountry} selectedCodes={dayCountries} />
                 </View>
+
+                <ChoiceDialog
+                    visible={pendingCode !== null}
+                    title={dateLabel}
+                    message={pendingCode ? dialogMessage(pendingCode) : ''}
+                    buttons={pendingCode ? buildDialogButtons(pendingCode) : []}
+                    onDismiss={() => setPendingCode(null)}
+                />
             </View>
         </Modal>
     );
@@ -334,20 +181,52 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#fff',
     },
-    searchContainer: {
-        padding: 16,
-        paddingTop: 12,
-        paddingBottom: 12,
+    modalSubtitle: {
+        marginTop: 2,
+        fontSize: 14,
+        color: 'rgba(255, 255, 255, 0.85)',
+    },
+    currentSection: {
+        paddingHorizontal: 16,
+        paddingTop: 14,
+        gap: 8,
         backgroundColor: '#fff',
     },
-    searchInput: {
-        height: 44,
-        borderWidth: 0,
-        borderRadius: 12,
-        paddingHorizontal: 16,
-        fontSize: 16,
+    currentLabel: {
+        fontSize: 13,
+        fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
+    chips: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+    },
+    chip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingVertical: 6,
+        paddingLeft: 6,
+        paddingRight: 4,
+        borderRadius: 20,
         backgroundColor: '#EEF0F2',
-        color: '#000',
+    },
+    chipText: {
+        fontSize: 15,
+    },
+    chipRemove: {
+        width: 24,
+        height: 24,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    chipRemoveText: {
+        fontSize: 14,
+        lineHeight: 18,
+        color: '#777',
     },
     closeButton: {
         position: 'absolute',
@@ -362,48 +241,4 @@ const styles = StyleSheet.create({
         fontSize: 24,
         color: '#fff',
     },
-    countriesList: {
-        flex: 1,
-        minHeight: 200,
-        backgroundColor: '#fff',
-    },
-    countryItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        padding: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#EEF0F2',
-        backgroundColor: '#fff',
-    },
-    flagCircle: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
-        overflow: 'hidden',
-        marginRight: 16,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: '#EEF0F2',
-    },
-    flagEmoji: {
-        fontSize: 28,
-    },
-    countryName: {
-        fontSize: 16,
-        color: '#000',
-    },
-    removeButton: {
-        margin: 20,
-        marginTop: 10,
-        padding: 16,
-        backgroundColor: '#177BDE',
-        borderRadius: 12,
-        alignItems: 'center',
-    },
-    removeButtonText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: 'bold',
-    },
 });
-
