@@ -180,3 +180,12 @@ export const COUNTRY_NAMES: { [key: string]: string } = {
     ZM: 'Zambia',
     ZW: 'Zimbabwe',
 };
+
+export interface Country {
+    code: string;
+    name: string;
+}
+
+export const COUNTRIES: Country[] = Object.entries(COUNTRY_NAMES)
+    .map(([code, name]) => ({ code, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));

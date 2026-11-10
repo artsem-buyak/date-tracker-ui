@@ -1,18 +1,30 @@
-import { Calendar, DateCountry } from '@/components/calendar';
+import { Calendar } from '@/components/calendar';
 import { CountrySelector } from '@/components/country-selector';
+import { FlagCircle } from '@/components/flag-circle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { COUNTRY_NAMES } from '@/constants/countries';
-import { getFlagSVG } from '@/constants/flags';
-import { useEffect, useRef, useState } from 'react';
+import { TripSheet } from '@/components/trip-sheet';
+import {
+    addCountryToDay,
+    applyTrip,
+    countCountryDays,
+    DayCountries,
+    getDayCountries,
+    removeCountryFromDay,
+    replaceCountryAt,
+    setDayCountry,
+    toDateKey,
+    TripMode,
+} from '@/utils/day-countries';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const travelIcon = require('@/assets/images/travel-icon.png');
 
 export default function HomeScreen() {
-    const [selectedDates, setSelectedDates] = useState<Set<string>>(new Set());
-    const [dateCountries, setDateCountries] = useState<DateCountry>({});
+    const [dayCountries, setDayCountries] = useState<DayCountries>({});
     const [showCountrySelector, setShowCountrySelector] = useState(false);
+    const [showTripSheet, setShowTripSheet] = useState(false);
     const [currentSelectedDate, setCurrentSelectedDate] = useState<Date | null>(null);
     const [currentMonth, setCurrentMonth] = useState(new Date());
     const monthScrollViewRef = useRef<ScrollView>(null);
@@ -32,56 +44,38 @@ export default function HomeScreen() {
     }, [currentMonth]);
 
     // Calculate country counts dynamically
-    const getCountryCounts = () => {
-        const counts: { [code: string]: { count: number; name: string } } = {};
+    const countryCounts = useMemo(() => countCountryDays(dayCountries), [dayCountries]);
 
-        Object.values(dateCountries).forEach((code) => {
-            if (!counts[code]) {
-                counts[code] = { count: 0, name: COUNTRY_NAMES[code] || code };
-            }
-            counts[code].count++;
-        });
-
-        return Object.entries(counts)
-            .map(([code, data]) => ({ code, count: data.count, name: data.name }))
-            .sort((a, b) => b.count - a.count);
-    };
-
-    const countryCounts = getCountryCounts();
+    const selectedDateKey = currentSelectedDate ? toDateKey(currentSelectedDate) : null;
+    const selectedDayCountries = selectedDateKey ? getDayCountries(dayCountries, selectedDateKey) : [];
 
     const handleDatePress = (date: Date) => {
-        console.log('Date pressed:', date);
         setCurrentSelectedDate(date);
         setShowCountrySelector(true);
-        console.log('Modal should show now');
     };
 
-    const handleSelectCountry = (flag: string) => {
-        if (!currentSelectedDate) return;
-
-        const dateKey = `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`;
-
-        const newDateCountries = { ...dateCountries };
-        newDateCountries[dateKey] = flag;
-        setDateCountries(newDateCountries);
-
-        const newSelectedDates = new Set(selectedDates);
-        newSelectedDates.add(dateKey);
-        setSelectedDates(newSelectedDates);
+    const handleSetCountry = (code: string) => {
+        if (!selectedDateKey) return;
+        setDayCountries((days) => setDayCountry(days, selectedDateKey, code));
     };
 
-    const handleRemoveCountry = () => {
-        if (!currentSelectedDate) return;
+    const handleAddCountry = (code: string) => {
+        if (!selectedDateKey) return;
+        setDayCountries((days) => addCountryToDay(days, selectedDateKey, code));
+    };
 
-        const dateKey = `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`;
+    const handleReplaceCountryAt = (index: number, code: string) => {
+        if (!selectedDateKey) return;
+        setDayCountries((days) => replaceCountryAt(days, selectedDateKey, index, code));
+    };
 
-        const newDateCountries = { ...dateCountries };
-        delete newDateCountries[dateKey];
-        setDateCountries(newDateCountries);
+    const handleRemoveCountry = (code: string) => {
+        if (!selectedDateKey) return;
+        setDayCountries((days) => removeCountryFromDay(days, selectedDateKey, code));
+    };
 
-        const newSelectedDates = new Set(selectedDates);
-        newSelectedDates.delete(dateKey);
-        setSelectedDates(newSelectedDates);
+    const handleApplyTrip = (code: string, dateKeys: string[], mode: TripMode) => {
+        setDayCountries((days) => applyTrip(days, dateKeys, code, mode));
     };
 
     return (
@@ -97,7 +91,11 @@ export default function HomeScreen() {
                         </ThemedText>
 
                         <View style={styles.headerButtons}>
-                            <TouchableOpacity style={styles.iconButton}>
+                            <TouchableOpacity
+                                style={styles.iconButton}
+                                onPress={() => setShowTripSheet(true)}
+                                accessibilityLabel="Add trip"
+                            >
                                 <View style={styles.iconContent}>
                                     <ThemedText style={styles.plusIcon}>+</ThemedText>
                                     <Image
@@ -137,8 +135,7 @@ export default function HomeScreen() {
 
                 <ThemedView style={styles.content}>
                     <Calendar
-                        selectedDates={selectedDates}
-                        dateCountries={dateCountries}
+                        dayCountries={dayCountries}
                         onDatePress={handleDatePress}
                         currentMonth={currentMonth}
                         onMonthChange={setCurrentMonth}
@@ -149,7 +146,6 @@ export default function HomeScreen() {
                             <ThemedText style={styles.statsTitle}>Top Countries</ThemedText>
                             <ThemedView style={styles.statsSection}>
                                 {countryCounts.slice(0, 3).map(({ code, count, name }, index) => {
-                                    const FlagSVG = getFlagSVG(code);
                                     return (
                                         <ThemedView
                                             key={code}
@@ -159,15 +155,7 @@ export default function HomeScreen() {
                                             ]}
                                         >
                                             <View style={styles.countryInfo}>
-                                                <View style={styles.flagCircleSmall}>
-                                                    {FlagSVG && (
-                                                        <FlagSVG
-                                                            width="100%"
-                                                            height="100%"
-                                                            viewBox="0 0 512 512"
-                                                        />
-                                                    )}
-                                                </View>
+                                                <FlagCircle codes={[code]} size={28} style={styles.flagCircleSmall} />
                                                 <ThemedText style={styles.countryName}>{name}</ThemedText>
                                             </View>
                                             <ThemedText style={styles.countryDays}>{count}</ThemedText>
@@ -183,15 +171,21 @@ export default function HomeScreen() {
             <CountrySelector
                 visible={showCountrySelector}
                 selectedDate={currentSelectedDate}
-                onSelectCountry={handleSelectCountry}
+                dayCountries={selectedDayCountries}
+                onSetCountry={handleSetCountry}
+                onAddCountry={handleAddCountry}
+                onReplaceCountryAt={handleReplaceCountryAt}
+                onRemoveCountry={handleRemoveCountry}
                 onClose={() => setShowCountrySelector(false)}
-                onRemove={
-                    currentSelectedDate && dateCountries[
-                        `${currentSelectedDate.getFullYear()}-${String(currentSelectedDate.getMonth() + 1).padStart(2, '0')}-${String(currentSelectedDate.getDate()).padStart(2, '0')}`
-                    ]
-                        ? handleRemoveCountry
-                        : undefined
-                }
+            />
+
+            <TripSheet
+                visible={showTripSheet}
+                dayCountries={dayCountries}
+                initialMonth={currentMonth}
+                initialStart={currentSelectedDate}
+                onApplyTrip={handleApplyTrip}
+                onClose={() => setShowTripSheet(false)}
             />
         </ThemedView>
     );
@@ -328,9 +322,6 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         backgroundColor: 'rgba(128, 128, 128, 0.1)',
-    },
-    flagEmojiSmall: {
-        fontSize: 18,
     },
     countryName: {
         fontSize: 16,
