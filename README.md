@@ -25,6 +25,23 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Testing
+
+Requires Node 20.19.4 or newer (React Native 0.81's minimum).
+
+```bash
+npm test          # UI tests (tests/ui): Jest + React Native Testing Library, no device or simulator
+npm run verify    # logic tests for utils/day-countries (tests/*.test.js, node:test)
+```
+
+The UI tests run with today fixed to 15 June 2025 and the time zone set to Pacific/Auckland (see `jest.config.js`). The first run after a fresh clone is slower while Jest compiles React Native.
+
+What the UI tests don't cover:
+
+- **How the split flag is drawn.** Flags are replaced by stand-ins in tests, so the tests check which flags a day shows and in which order, not the halves or the divider.
+- **The empty Top Countries box.** "Hidden when empty" is checked through the "Top Countries" title only; an empty box left on screen without its title would not be caught.
+- **React Compiler.** It's enabled for Metro builds but not applied under Jest, so the tests run the components uncompiled.
+
 ## Get a fresh project
 
 When you're ready, run:
