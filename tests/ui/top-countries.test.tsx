@@ -1,15 +1,15 @@
 import { isPickerOpen, isTopCountriesShown, renderHomeScreen, topCountries } from './helpers/home-screen';
 
 describe('Top Countries', () => {
-    test('is hidden while no day has a country', () => {
-        renderHomeScreen();
+    test('is hidden while no day has a country', async () => {
+        await renderHomeScreen();
 
         expect(isTopCountriesShown()).toBe(false);
         expect(topCountries()).toEqual([]);
     });
 
     test('appears with the first country and its day count', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(12, 'France');
 
@@ -18,7 +18,7 @@ describe('Top Countries', () => {
     });
 
     test('a day with two countries counts for both', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(12, 'France', 'Italy');
         expect(topCountries()).toEqual(expect.arrayContaining([['France', 1], ['Italy', 1]]));
@@ -32,7 +32,7 @@ describe('Top Countries', () => {
     });
 
     test('shows only the top 3, most days first', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
         // France 4 days, Italy 3, Spain 2, Germany 1.
         await app.setDay(10, 'France', 'Italy');
         await app.setDay(11, 'France', 'Italy');
@@ -62,7 +62,7 @@ describe('Top Countries', () => {
     });
 
     test('updates after every change to a day', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(12, 'France');
         expect(topCountries()).toEqual([['France', 1]]);

@@ -4,6 +4,7 @@ import { FlagCircle } from '@/components/flag-circle';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { TripSheet } from '@/components/trip-sheet';
+import { useSavedDayCountries } from '@/hooks/use-saved-day-countries';
 import {
     addCountryToDay,
     applyTrip,
@@ -16,13 +17,32 @@ import {
     toDateKey,
     TripMode,
 } from '@/utils/day-countries';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 const travelIcon = require('@/assets/images/travel-icon.png');
 
 export default function HomeScreen() {
-    const [dayCountries, setDayCountries] = useState<DayCountries>({});
+    const { loaded, dayCountries, setDayCountries } = useSavedDayCountries();
+
+    useEffect(() => {
+        // Kept up since app/_layout.tsx; no-op on web.
+        if (loaded) SplashScreen.hideAsync().catch(() => {});
+    }, [loaded]);
+
+    // Until the saved days are read: only the background, nothing to see or tap.
+    if (!loaded) return <ThemedView style={styles.container} />;
+
+    return <Home dayCountries={dayCountries} setDayCountries={setDayCountries} />;
+}
+
+interface HomeProps {
+    dayCountries: DayCountries;
+    setDayCountries: Dispatch<SetStateAction<DayCountries>>;
+}
+
+function Home({ dayCountries, setDayCountries }: HomeProps) {
     const [showCountrySelector, setShowCountrySelector] = useState(false);
     const [showTripSheet, setShowTripSheet] = useState(false);
     const [currentSelectedDate, setCurrentSelectedDate] = useState<Date | null>(null);
