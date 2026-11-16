@@ -25,7 +25,7 @@ function flagsFrom(from: number, to: number): Record<number, string[]> {
 describe('Trip sheet', () => {
     describe('opening', () => {
         test('with no day tapped: no start day, on the month the calendar shows', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
 
             await app.openTripSheet();
 
@@ -42,7 +42,7 @@ describe('Trip sheet', () => {
         });
 
         test('starts on the last tapped day, on that day\'s month, even if the calendar moved on', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(12);
             await app.closePicker();
             await app.showMonth(2025, 8);
@@ -54,7 +54,7 @@ describe('Trip sheet', () => {
         });
 
         test('the last tapped day counts when a country was set on it', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(20, 'France');
 
             await app.openTripSheet();
@@ -63,7 +63,7 @@ describe('Trip sheet', () => {
         });
 
         test('a greyed day of the next month opens the sheet on that month', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(3, 'next');
             await app.closePicker();
 
@@ -76,7 +76,7 @@ describe('Trip sheet', () => {
 
     describe('picking the days', () => {
         test('a start, then a later day, is the range between them', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.openTripSheet();
 
             await app.tripTapDay(10);
@@ -87,7 +87,7 @@ describe('Trip sheet', () => {
         });
 
         test('tapping the end before the start swaps them', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.openTripSheet();
             await app.chooseTripCountry('France');
 
@@ -102,7 +102,7 @@ describe('Trip sheet', () => {
         });
 
         test('a day before the last tapped day swaps them too', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(14);
             await app.closePicker();
             await app.openTripSheet();
@@ -113,7 +113,7 @@ describe('Trip sheet', () => {
         });
 
         test('one tap is a one-day trip', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.openTripSheet();
             await app.chooseTripCountry('France');
 
@@ -129,7 +129,7 @@ describe('Trip sheet', () => {
 
     describe('save button', () => {
         test('is disabled until a country and a start are picked (country first)', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.openTripSheet();
             expect(tripSaveButton()).toBeDisabled();
 
@@ -142,7 +142,7 @@ describe('Trip sheet', () => {
         });
 
         test('is disabled until a country and a start are picked (start from the last tapped day)', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(12);
             await app.closePicker();
             await app.openTripSheet();
@@ -156,7 +156,7 @@ describe('Trip sheet', () => {
 
     describe('no overlap with existing days', () => {
         test('saves without asking, and leaves other days alone', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(20, 'Italy');
 
             await app.addTrip('France', 10, 12);
@@ -172,7 +172,7 @@ describe('Trip sheet', () => {
         });
 
         test('days that already have only the trip country are not an overlap, and get it only once', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(11, 'France');
 
             await app.addTrip('France', 10, 12);
@@ -185,7 +185,7 @@ describe('Trip sheet', () => {
 
     describe('overlap with existing days', () => {
         test('asks one question for the whole trip, and one answer covers every day', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(10, 'Italy');
             await app.setDay(11, 'Italy');
             await app.setDay(12, 'Spain');
@@ -208,7 +208,7 @@ describe('Trip sheet', () => {
         });
 
         test('"Add" fills days that have room, skips full days and never adds the country twice', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             // 10 has room, 11 is full, 12 and 13 already have France, 14 is empty.
             await app.setDay(10, 'Italy');
             await app.setDay(11, 'Italy', 'Spain');
@@ -240,7 +240,7 @@ describe('Trip sheet', () => {
         });
 
         test('"Add" is disabled when it would change nothing', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             // 10 is full, 11 already has France.
             await app.setDay(10, 'Italy', 'Spain');
             await app.setDay(11, 'France', 'Italy');
@@ -264,7 +264,7 @@ describe('Trip sheet', () => {
         });
 
         test('"Replace" makes every day of the trip the trip country, and only those days', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             // 9 is outside the trip, 13 is empty.
             await app.setDay(9, 'Italy');
             await app.setDay(10, 'Italy');
@@ -286,7 +286,7 @@ describe('Trip sheet', () => {
         });
 
         test('"Cancel" saves nothing and goes back to the trip sheet', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(10, 'Italy');
 
             await app.addTrip('France', 9, 11);
@@ -318,7 +318,7 @@ describe('Trip sheet', () => {
             ['10 Mar 2027 (more than a year later)', new Date(2027, 2, 10, 12)],
         ])('Dec 30 – Jan 2 fills all 4 days when today is %s', async (_label, today) => {
             jest.setSystemTime(today);
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             expect(calendarYear()).toBe(today.getFullYear());
             await app.showMonth(2025, 11);
 

@@ -4,15 +4,15 @@ import { calendarDay, dayFlags, renderHomeScreen } from './helpers/home-screen';
 const DAY = 12;
 
 describe('Calendar cell', () => {
-    test('an empty day shows just its number', () => {
-        renderHomeScreen();
+    test('an empty day shows just its number', async () => {
+        await renderHomeScreen();
 
         expect(calendarDay(DAY)).toBeOnTheScreen();
         expect(dayFlags(DAY)).toEqual([]);
     });
 
     test('a day with one country shows that one flag, with the day number still visible', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(DAY, 'France');
 
@@ -21,7 +21,7 @@ describe('Calendar cell', () => {
     });
 
     test('a day with two countries shows a split flag: first country left, second right', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(DAY, 'France', 'Italy');
 
@@ -30,7 +30,7 @@ describe('Calendar cell', () => {
     });
 
     test('only the changed day gets a flag', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.setDay(DAY, 'France', 'Italy');
 
@@ -42,7 +42,7 @@ describe('Calendar cell', () => {
         { remove: 'France', left: ['IT'] },
         { remove: 'Italy', left: ['FR'] },
     ])('removing $remove turns the split flag back into a single $left flag', async ({ remove, left }) => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
         await app.setDay(DAY, 'France', 'Italy');
 
         await app.tapDay(DAY);
@@ -55,7 +55,7 @@ describe('Calendar cell', () => {
     });
 
     test('removing both countries leaves the day without a flag', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
         await app.setDay(DAY, 'France', 'Italy');
 
         await app.tapDay(DAY);

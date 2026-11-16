@@ -18,7 +18,7 @@ const DAY_LABEL = 'Thu, Jun 12, 2025';
 
 describe('One day', () => {
     test('tapping a day opens the picker for that date, with nothing on the day yet', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
 
         await app.tapDay(DAY);
 
@@ -28,7 +28,7 @@ describe('One day', () => {
     });
 
     test('an empty day + a country: the day gets it and the picker closes', async () => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
         expect(dayFlags(DAY)).toEqual([]);
 
         await app.tapDay(DAY);
@@ -47,7 +47,7 @@ describe('One day', () => {
         { has: ['France'], again: 'France' },
         { has: ['France', 'Italy'], again: 'Italy' },
     ])('picking a country the day already has ($has, again $again) does nothing', async ({ has, again }) => {
-        const app = renderHomeScreen();
+        const app = await renderHomeScreen();
         await app.setDay(DAY, ...has);
         const flagsBefore = dayFlags(DAY);
 
@@ -63,7 +63,7 @@ describe('One day', () => {
 
     describe('a different country on a day with one country', () => {
         test('asks "Add / Replace / Cancel" and changes nothing until answered', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France');
 
             await app.tapDay(DAY);
@@ -82,7 +82,7 @@ describe('One day', () => {
         });
 
         test('"Add" keeps both: France on the left half of the flag, Italy on the right', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France');
 
             await app.tapDay(DAY);
@@ -97,7 +97,7 @@ describe('One day', () => {
         });
 
         test('"Replace" keeps only the new country', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France');
 
             await app.tapDay(DAY);
@@ -112,7 +112,7 @@ describe('One day', () => {
         });
 
         test('"Cancel" changes nothing and keeps the picker open', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France');
 
             await app.tapDay(DAY);
@@ -133,7 +133,7 @@ describe('One day', () => {
 
     describe('a full day (2 countries)', () => {
         test('a third country: "Add" is disabled and there is one "Replace" per country', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -152,7 +152,7 @@ describe('One day', () => {
         });
 
         test('"Replace France" swaps the first country and keeps Italy in place', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -167,7 +167,7 @@ describe('One day', () => {
         });
 
         test('"Replace Italy" swaps the second country and keeps France in place', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -182,7 +182,7 @@ describe('One day', () => {
         });
 
         test('"Cancel" keeps both countries and the picker open', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -198,7 +198,7 @@ describe('One day', () => {
 
     describe('removing a country with its chip', () => {
         test('removing the first country leaves the second, and the picker stays open', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -210,7 +210,7 @@ describe('One day', () => {
         });
 
         test('removing the second country leaves the first', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France', 'Italy');
 
             await app.tapDay(DAY);
@@ -221,7 +221,7 @@ describe('One day', () => {
         });
 
         test('removing the last country empties the day', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.setDay(DAY, 'France');
 
             await app.tapDay(DAY);
@@ -240,7 +240,7 @@ describe('One day', () => {
 
     describe('country search', () => {
         test.each(['germany', 'GERMANY', 'gErMa'])('ignores case: "%s" finds Germany', async (query) => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(DAY);
 
             await app.searchCountry(query);
@@ -249,7 +249,7 @@ describe('One day', () => {
         });
 
         test('matches part of a name and lists every match', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(DAY);
 
             await app.searchCountry('LAND');
@@ -262,7 +262,7 @@ describe('One day', () => {
         });
 
         test('shows "No countries found" when nothing matches', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(DAY);
             expect(within(picker()).queryByText('No countries found')).not.toBeOnTheScreen();
 
@@ -273,7 +273,7 @@ describe('One day', () => {
         });
 
         test('a country picked from the search results goes on the day', async () => {
-            const app = renderHomeScreen();
+            const app = await renderHomeScreen();
             await app.tapDay(DAY);
 
             await app.searchCountry('japan');

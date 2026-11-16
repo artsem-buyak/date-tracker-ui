@@ -214,9 +214,11 @@ export function tripCountry(): string {
 
 // Rendering and user actions
 
-export function renderHomeScreen() {
+/** Renders the home screen and waits until the saved days are loaded (the calendar is on screen). */
+export async function renderHomeScreen() {
     const user = userEvent.setup();
     render(<HomeScreen />);
+    await screen.findByText('MON');
 
     const app = {
         tapDay: (day: number, month: GridMonth = 'this') => user.press(calendarDay(day, month)),
