@@ -97,3 +97,9 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
+
+The flag images in `assets/flags/` are from [circle-flags](https://github.com/HatScripts/circle-flags) by HatScripts, MIT licensed, see [`assets/flags/LICENSE.md`](assets/flags/LICENSE.md).
